@@ -4,7 +4,7 @@ import ThemeProvider from './Components/ThemeProvider'
 import { useMontserrat, usePoppins } from './hooks/fonts'
 import SplashScreen from './screens/SplashScreen'
 
-const App = () => {
+const App: React.FC = () => {
   const { isPoppinsloaded } = usePoppins()
   const { isMontserratLoaded } = useMontserrat()
 

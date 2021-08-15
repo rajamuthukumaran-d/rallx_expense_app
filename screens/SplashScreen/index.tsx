@@ -3,7 +3,7 @@ import { View, Text as RNText } from 'react-native'
 import { SafeView } from '../../Components'
 import { colors } from '../../config/theme'
 
-const SplashScreen = () => {
+const SplashScreen: React.FC = () => {
   return (
     <SafeView>
       <View

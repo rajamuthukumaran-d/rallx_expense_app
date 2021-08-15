@@ -10,7 +10,7 @@ import {
 import { colors } from '../config/theme'
 
 export type SafeViewProps = {
-  style?: StyleSheetProperties | any
+  style?: StyleSheetProperties
 } & ViewProps
 
 const SafeView: React.FC<SafeViewProps> = ({ children, style, ...rest }) => {

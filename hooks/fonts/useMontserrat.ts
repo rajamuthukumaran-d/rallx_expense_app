@@ -17,11 +17,11 @@ import {
   Montserrat_800ExtraBold,
   Montserrat_800ExtraBold_Italic,
   Montserrat_900Black,
-  Montserrat_900Black_Italic
+  Montserrat_900Black_Italic,
 } from '@expo-google-fonts/montserrat'
 
-const useMontserrat = () => {
-  let [isMontserratLoaded] = useFonts({
+const useMontserrat = (): { isMontserratLoaded: boolean } => {
+  const [isMontserratLoaded] = useFonts({
     Montserrat100: Montserrat_100Thin,
     Montserrat100i: Montserrat_100Thin_Italic,
     Montserrat200: Montserrat_200ExtraLight,
@@ -39,7 +39,7 @@ const useMontserrat = () => {
     Montserrat800: Montserrat_800ExtraBold,
     Montserrat800i: Montserrat_800ExtraBold_Italic,
     Montserrat900: Montserrat_900Black,
-    Montserrat900i: Montserrat_900Black_Italic
+    Montserrat900i: Montserrat_900Black_Italic,
   })
 
   return { isMontserratLoaded }

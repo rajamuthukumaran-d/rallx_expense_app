@@ -3,18 +3,18 @@ import { colors } from '../config/theme'
 
 export const fonts = StyleSheet.create({
   white: {
-    color: colors.textW
+    color: colors.textW,
   },
   black: {
-    color: colors.textB
+    color: colors.textB,
   },
   pve: {
-    color: colors.positive
+    color: colors.positive,
   },
   neg: {
-    color: colors.negative
+    color: colors.negative,
   },
   accent: {
-    color: colors.main
-  }
+    color: colors.main,
+  },
 })

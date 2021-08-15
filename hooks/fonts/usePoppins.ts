@@ -17,11 +17,11 @@ import {
   Poppins_800ExtraBold,
   Poppins_800ExtraBold_Italic,
   Poppins_900Black,
-  Poppins_900Black_Italic
+  Poppins_900Black_Italic,
 } from '@expo-google-fonts/poppins'
 
-const usePoppins = () => {
-  let [isPoppinsloaded] = useFonts({
+const usePoppins = (): { isPoppinsloaded: boolean } => {
+  const [isPoppinsloaded] = useFonts({
     Poppins100: Poppins_100Thin,
     Poppins100I: Poppins_100Thin_Italic,
     Poppins200: Poppins_200ExtraLight,
@@ -39,11 +39,11 @@ const usePoppins = () => {
     Poppins800: Poppins_800ExtraBold,
     Poppins800I: Poppins_800ExtraBold_Italic,
     Poppins900: Poppins_900Black,
-    Poppins900I: Poppins_900Black_Italic
+    Poppins900I: Poppins_900Black_Italic,
   })
 
   return {
-    isPoppinsloaded
+    isPoppinsloaded,
   }
 }
 
