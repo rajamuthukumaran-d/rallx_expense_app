@@ -3,6 +3,7 @@ import { SafeView, Text } from './Components'
 import ThemeProvider from './Components/ThemeProvider'
 import { useMontserrat, usePoppins } from './hooks/fonts'
 import SplashScreen from './screens/SplashScreen'
+import { colors } from './config/theme'
 
 const App: React.FC = () => {
   const { isPoppinsloaded } = usePoppins()
