@@ -60,7 +60,7 @@
     }
   },
   "lint-staged": {
-    "src/**/*.{js,ts,tsx}": [
+    "./**/*.{js,ts,tsx}": [
       "prettier -w \"./**/*.{ts,tsx,js}\"",
       "eslint --fix \"./**/*.{ts,tsx,js}\"",
       "eslint . --ext .js,.jsx,.ts,.tsx",
