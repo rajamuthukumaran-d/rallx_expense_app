@@ -58,9 +58,8 @@
   "lint-staged": {
     "./**/*.{js,ts,tsx}": [
       "prettier -w \"./**/*.{ts,tsx,js}\"",
-      "eslint --fix \"./**/*.{ts,tsx,js}\"",
-      "eslint . --ext .js,.jsx,.ts,.tsx",
-      "git add"
+      "eslint --fix --max-warnings=0 \"./**/*.{ts,tsx,js}\"",
+      "eslint . --ext .js,.jsx,.ts,.tsx --max-warnings=0"
     ]
   }
 }
