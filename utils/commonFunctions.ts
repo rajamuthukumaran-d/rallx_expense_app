@@ -12,3 +12,17 @@ export const currency: CurrencyProps = (cur, curType = 'INR') => {
   }
   return null
 }
+
+export const getEnv = (value?: string): string => {
+  if (value) {
+    return process.env[value] as string
+  }
+  return undefined
+}
+
+// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
+export const logError = (message: any): void => {
+  if (__DEV__) {
+    console.error(message)
+  }
+}
