@@ -1,58 +1,87 @@
-import React, { useCallback, useEffect, useState } from 'react'
-import { Connection, createConnection } from 'typeorm'
+import React, { useCallback, useContext, useEffect, useState } from 'react'
+import { Connection, createConnection, getConnectionManager } from 'typeorm'
+import { AuthObject, useAuth } from '../Components/Authendication'
 import SplashScreen from '../screens/SplashScreen'
 import { logError } from '../utils/commonFunctions'
-import { UserController } from './controller/user'
-import { User } from './entities/user'
+import { AccountController } from './controller/account'
+import { Account } from './entities/account'
 
 export type DataConn = {
-  userRepo: UserController
+  accountRepo: AccountController
   conn: Connection | null
+}
+
+export type RepoData = {
+  conn: Connection
+  authInfo: AuthObject
 }
 
 const DataConn = React.createContext<DataConn>({} as DataConn)
 
 const DataProvider: React.FC = ({ children }): React.ReactElement => {
   const [conn, setConn] = useState<Connection | null>(null)
+  const authInfo = useAuth()
+
+  const repoData: RepoData = {
+    conn,
+    authInfo,
+  }
 
   const connect = useCallback(() => {
-    createConnection({
-      type: 'expo',
-      database: `rallx_expense.db`,
-      // eslint-disable-next-line global-require
-      driver: require('expo-sqlite'),
-      entities: [User],
-      synchronize: true,
-      logging: true,
-    })
-      .then(res => {
-        setConn(res)
-      })
-      .catch(err => {
-        logError(err)
-      })
+    try {
+      const currentConn = getConnectionManager()
+      if (currentConn.has('rallx_expense.db')) {
+        setConn(currentConn.get('rallx_expense.db'))
+      } else {
+        createConnection({
+          type: 'expo',
+          database: `rallx_expense.db`,
+          // eslint-disable-next-line global-require
+          driver: require('expo-sqlite'),
+          entities: [Account],
+          synchronize: true,
+          logging: true,
+        })
+          .then(res => {
+            setConn(res)
+          })
+          .catch(err => {
+            logError(err)
+          })
+      }
+    } catch (e) {
+      logError(e)
+    }
   }, [])
 
   useEffect(() => {
     if (!conn) {
       connect()
     }
+
+    return () => conn && conn.close()
   }, [conn, connect])
 
-  if (!DataConn) {
+  if (!conn) {
     return <SplashScreen />
   }
 
   return (
     <DataConn.Provider
       value={{
-        userRepo: new UserController(conn),
+        accountRepo: new AccountController(repoData),
         conn,
       }}
     >
       {children}
     </DataConn.Provider>
   )
+}
+
+export const useDatabase = () => {
+  const conn = useContext(DataConn)
+
+  return conn
 }
 
 export default DataProvider

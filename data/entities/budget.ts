@@ -1,20 +1,12 @@
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  OneToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm'
-import { User } from './user'
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm'
 
 @Entity('budget')
 export class Budget {
   @PrimaryGeneratedColumn('uuid')
   id: string
 
-  @OneToOne(() => User)
-  @JoinColumn()
-  user: User
+  @Column()
+  user_id!: string
 
   @Column({ unique: true })
   name!: string

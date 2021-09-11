@@ -12,5 +12,5 @@ export class User {
   name!: string
 
   @Column({ nullable: true })
-  authId!: string
+  userId!: string
 }

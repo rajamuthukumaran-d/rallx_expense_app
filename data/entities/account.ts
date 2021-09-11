@@ -3,20 +3,17 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
-  OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm'
 import { AccountType } from './accountType'
-import { User } from './user'
 
-@Entity()
+@Entity('account')
 export class Account {
   @PrimaryGeneratedColumn('uuid')
   id: string
 
-  @OneToOne(() => User)
-  @JoinColumn()
-  user!: User
+  @Column()
+  user_id!: string
 
   @Column({ unique: true })
   name!: string

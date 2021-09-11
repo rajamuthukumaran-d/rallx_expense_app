@@ -1,12 +1,17 @@
 import React from 'react'
-import { Button, Container } from 'native-base'
+import { Box, Button } from 'native-base'
 import * as Google from 'expo-google-app-auth'
 import firebase from 'firebase'
+import { NativeStackScreenProps } from '@react-navigation/native-stack'
+
+import { AntDesign } from '@expo/vector-icons'
 import { Text } from '../../Components/Input'
 import env from '../../config/env'
 import { logError } from '../../utils/commonFunctions'
 
-const Login: React.FC = (): React.ReactElement => {
+const Login: React.FC<NativeStackScreenProps<any>> = ({
+  navigation,
+}): React.ReactElement => {
   // --------------------------- Google SSO -----------------------------------
   const isUserEqual = (googleUser, firebaseUser) => {
     if (firebaseUser) {
@@ -55,6 +60,9 @@ const Login: React.FC = (): React.ReactElement => {
                   created_at: Date.now(),
                   last_login: Date.now(),
                 })
+                .then(() => {
+                  navigation.navigate('home')
+                })
                 .catch(err => logError(err))
             } else {
               firebase
@@ -62,6 +70,9 @@ const Login: React.FC = (): React.ReactElement => {
                 .ref(`/users/${res.user.uid}`)
                 .set({
                   last_login: Date.now(),
+                })
+                .then(() => {
+                  navigation.navigate('home')
                 })
                 .catch(err => logError(err))
             }
@@ -95,11 +106,24 @@ const Login: React.FC = (): React.ReactElement => {
   //-------------------------------------------------------------------------
 
   return (
-    <Container>
-      <Text>RallX</Text>
-      <Button onPress={signInWithGoogle}>Sign in</Button>
-      <Button onPress={() => firebase.auth().signOut()}>Sign out</Button>
-    </Container>
+    <Box flex={1} px="12" py="24" bg="black.100" justifyContent="space-between">
+      <Box>
+        <Text fontSize="6xl" textAlign="center">
+          RallX
+        </Text>
+        <Text fontSize="2xl" textAlign="center" color="primary.300">
+          Expense
+        </Text>
+      </Box>
+      <Box>
+        <Button
+          onPress={signInWithGoogle}
+          startIcon={<AntDesign name="google" size={24} color="black" />}
+        >
+          Sign in
+        </Button>
+      </Box>
+    </Box>
   )
 }
 

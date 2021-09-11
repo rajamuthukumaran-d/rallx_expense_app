@@ -1,34 +1,28 @@
-/* eslint-disable no-console */
 import 'reflect-metadata'
-import React, { useEffect } from 'react'
+import React from 'react'
 import firebase from 'firebase'
+import { NavigationContainer } from '@react-navigation/native'
+
 import ThemeProvider from './Components/ThemeProvider'
 import { useMontserrat, usePoppins } from './hooks/fonts'
 import SplashScreen from './screens/SplashScreen'
 import SafeView from './Components/SafeView'
-import Login from './screens/Login'
 import env from './config/env'
+import AppNavigator from './AppNavigator'
+import Authendication from './Components/Authendication'
+import DataProvider from './data'
 
-firebase.initializeApp(env.firebase)
+if (!firebase.apps.length) {
+  firebase.initializeApp(env.firebase)
+} else {
+  firebase.app()
+}
 // firebase.analytics()
 
-const App: React.FC = () => {
+const App: React.FC<any> = () => {
+  // fonts
   const { isPoppinsloaded } = usePoppins()
   const { isMontserratLoaded } = useMontserrat()
-
-  const checkIfLoggedIn = () => {
-    firebase.auth().onAuthStateChanged(user => {
-      if (user) {
-        console.log('loggedin')
-      } else {
-        console.log('not authendicated')
-      }
-    })
-  }
-
-  useEffect(() => {
-    checkIfLoggedIn()
-  }, [])
 
   if (!isPoppinsloaded || !isMontserratLoaded) {
     return <SplashScreen />
@@ -37,10 +31,13 @@ const App: React.FC = () => {
   return (
     <ThemeProvider>
       <SafeView>
-        {/* <Text fontFamily="Poppins400" fontSize="6xl">
-          Hello RMK
-        </Text> */}
-        <Login />
+        <Authendication>
+          <DataProvider>
+            <NavigationContainer>
+              <AppNavigator />
+            </NavigationContainer>
+          </DataProvider>
+        </Authendication>
       </SafeView>
     </ThemeProvider>
   )
