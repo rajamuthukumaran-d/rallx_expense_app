@@ -1,13 +1,20 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react'
 import { Connection, createConnection, getConnectionManager } from 'typeorm'
-import { AuthObject, useAuth } from '../Components/Authendication'
+import { AuthObject, useAuth } from '../components/Authendication'
 import SplashScreen from '../screens/SplashScreen'
 import { logError } from '../utils/commonFunctions'
 import { AccountController } from './controller/account'
+import { ExpenseController } from './controller/expense'
+import { LoanController } from './controller/loan'
 import { Account } from './entities/account'
+import { Category } from './entities/category'
+import { Expense } from './entities/expense'
+import { Loan } from './entities/loan'
 
 export type DataConn = {
   accountRepo: AccountController
+  expenseRepo: ExpenseController
+  loanRepo: LoanController
   conn: Connection | null
 }
 
@@ -27,30 +34,26 @@ const DataProvider: React.FC = ({ children }): React.ReactElement => {
     authInfo,
   }
 
-  const connect = useCallback(() => {
+  const connect = useCallback(async () => {
     try {
       const currentConn = getConnectionManager()
       if (currentConn.has('rallx_expense.db')) {
         setConn(currentConn.get('rallx_expense.db'))
       } else {
-        createConnection({
+        const res = await createConnection({
           type: 'expo',
           database: `rallx_expense.db`,
           // eslint-disable-next-line global-require
           driver: require('expo-sqlite'),
-          entities: [Account],
+          entities: [Account, Expense, Loan, Category],
           synchronize: true,
           logging: true,
         })
-          .then(res => {
-            setConn(res)
-          })
-          .catch(err => {
-            logError(err)
-          })
+        setConn(res)
       }
     } catch (e) {
       logError(e)
+      setConn(null)
     }
   }, [])
 
@@ -70,6 +73,8 @@ const DataProvider: React.FC = ({ children }): React.ReactElement => {
     <DataConn.Provider
       value={{
         accountRepo: new AccountController(repoData),
+        expenseRepo: new ExpenseController(repoData),
+        loanRepo: new LoanController(repoData),
         conn,
       }}
     >

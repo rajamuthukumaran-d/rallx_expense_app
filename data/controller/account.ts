@@ -1,17 +1,9 @@
 import { Connection, Repository } from 'typeorm'
 import { RepoData } from '..'
-import { AuthObject } from '../../Components/Authendication'
+import { AuthObject } from '../../components/Authendication'
 import { genPromise, Options } from '../../utils/functionCreater'
 import { Account } from '../entities/account'
-
-export type AccountData = {
-  name: string
-  balance?: number
-  min_balance?: number
-  exp_date?: Date
-  due_date?: Date
-  description?: string
-}
+import { AccountData } from '../interface/account'
 
 export class AccountController {
   private repo: Repository<Account>

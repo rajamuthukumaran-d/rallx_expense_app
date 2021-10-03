@@ -1,8 +1,12 @@
+/* eslint-disable react/no-array-index-key */
 import React from 'react'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import Login from './screens/Login'
-import Dashboard from './screens/Dashboard'
-import { useAuth } from './Components/Authendication'
+import { useAuth } from './components/Authendication'
+import { routes } from './config/routes'
+import Home from './Home'
+import { modelRouteMap } from './AppModels'
+import { RouteEntry } from './utils/commonTypes'
 
 const Stack = createNativeStackNavigator()
 
@@ -11,16 +15,27 @@ const AppNavigator: React.FC = (): React.ReactElement => {
 
   return (
     <Stack.Navigator
-      initialRouteName="root"
+      initialRouteName={routes.login}
       screenOptions={{
         headerShown: false,
       }}
     >
       {authInfo.isAuthendicated ? (
-        <Stack.Screen name="home" component={Dashboard} />
+        <>
+          <Stack.Screen name={routes.home} component={Home} />
+          <Stack.Group screenOptions={{ presentation: 'modal' }}>
+            {modelRouteMap.map((model: RouteEntry, index) => (
+              <Stack.Screen
+                key={index}
+                name={model.name}
+                component={model.component}
+              />
+            ))}
+          </Stack.Group>
+        </>
       ) : (
         <>
-          <Stack.Screen name="login" component={Login} />
+          <Stack.Screen name={routes.login} component={Login} />
         </>
       )}
     </Stack.Navigator>

@@ -1,11 +1,4 @@
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm'
-import { AccountType } from './accountType'
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm'
 
 @Entity('account')
 export class Account {
@@ -18,9 +11,8 @@ export class Account {
   @Column({ unique: true })
   name!: string
 
-  @ManyToOne(() => AccountType)
-  @JoinColumn()
-  account_type!: AccountType
+  @Column()
+  account_type!: string
 
   @Column({ nullable: true })
   balance!: number

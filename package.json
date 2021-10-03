@@ -13,20 +13,28 @@
     "checkcommit": "lint-staged"
   },
   "dependencies": {
+    "@config-plugins/android-jsc-intl": "^0.0.0",
     "@expo-google-fonts/montserrat": "^0.2.0",
     "@expo-google-fonts/poppins": "^0.2.0",
     "@expo/vector-icons": "^12.0.0",
+    "@react-native-community/datetimepicker": "3.5.2",
+    "@react-navigation/bottom-tabs": "^6.0.5",
     "@react-navigation/native": "^6.0.2",
     "@react-navigation/native-stack": "^6.1.0",
     "expo": "~42.0.1",
+    "expo-dev-client": "^0.5.1",
     "expo-font": "~9.2.1",
     "expo-google-app-auth": "^8.2.2",
     "expo-sqlite": "~9.2.1",
     "expo-status-bar": "~1.0.4",
     "firebase": "8.2.3",
-    "native-base": "^3.0.7",
+    "intl": "^1.2.5",
+    "lodash": "^4.17.21",
+    "moment": "^2.29.1",
+    "native-base": "^3.2.0",
     "react": "16.13.1",
     "react-dom": "16.13.1",
+    "react-hook-form": "^7.15.4",
     "react-native": "https://github.com/expo/react-native/archive/sdk-42.0.0.tar.gz",
     "react-native-safe-area-context": "3.2.0",
     "react-native-screens": "~3.4.0",
@@ -39,6 +47,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.9.0",
+    "@types/lodash": "^4.14.174",
     "@types/react": "~16.9.35",
     "@types/react-native": "~0.63.2",
     "@typescript-eslint/eslint-plugin": "^4.29.1",
@@ -61,7 +70,6 @@
   "lint-staged": {
     "./**/*.{js,ts,tsx}": [
       "prettier -w \"./**/*.{ts,tsx,js}\"",
-      "eslint --fix --max-warnings=0 \"./**/*.{ts,tsx,js}\"",
       "eslint . --ext .js,.jsx,.ts,.tsx --max-warnings=0"
     ]
   }

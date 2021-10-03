@@ -1,7 +1,8 @@
+import { Connection } from 'typeorm'
 import { logError } from './commonFunctions'
 
 export type Options<T = any> = {
-  onCallback?: (res: T) => any
+  onCallback?: () => any
   onSuccess?: (res: T) => any
   onFail?: (err: any) => any
   setLoading?: any
@@ -15,22 +16,28 @@ export type GenPromise<T = any> = (
 export const genPromise: GenPromise = async (repo, options) => {
   const { onSuccess, onFail, onCallback, setLoading } = options || {}
 
-  try {
+  return new Promise((resolve, reject) => {
     if (setLoading) setLoading(true)
-    const res = await repo()
+    return repo()
+      .then(res => {
+        if (onSuccess) onSuccess(res)
+        resolve(res)
+      })
+      .catch(err => {
+        logError(err)
+        if (onFail) onFail(err)
+        reject(err)
+      })
+      .finally(() => {
+        if (onCallback) onCallback()
+        if (setLoading) setLoading(false)
+      })
+  })
+}
 
-    if (onCallback) onCallback(res)
-    if (onSuccess) onSuccess(res)
-    if (setLoading) setLoading(false)
-
-    return res
-  } catch (err) {
-    logError(err)
-
-    if (onCallback) onCallback(err)
-    if (onFail) onFail(err)
-    if (setLoading) setLoading(false)
-
-    return err
+export const insertTypeObject = (value: any, conn: Connection, entity: any) => {
+  if (!!value && typeof value === 'string') {
+    return conn.getRepository(entity).findOne({ id: value })
   }
+  return value
 }

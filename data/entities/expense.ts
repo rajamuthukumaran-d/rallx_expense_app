@@ -20,7 +20,7 @@ export class Expense {
   name!: string
 
   @Column()
-  type!: 'income' | 'expense'
+  type!: string
 
   @ManyToOne(() => Category, { nullable: true })
   @JoinColumn()
@@ -32,6 +32,9 @@ export class Expense {
 
   @Column()
   transaction!: number
+
+  @Column()
+  date!: Date
 
   @Column({ nullable: true })
   description!: string

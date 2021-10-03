@@ -1,9 +1,11 @@
+import moment from 'moment'
+
 export type CurrencyProps = (
   cur: number | string,
   curType?: 'INR' | 'USD' | string,
 ) => string | null
 export const currency: CurrencyProps = (cur, curType = 'INR') => {
-  if (cur) {
+  if (cur || cur === 0) {
     const curConv = typeof cur === 'string' ? parseInt(cur) : cur
     return Intl.NumberFormat(curType !== 'INR' ? 'en-US' : 'en-IN', {
       style: 'currency',
@@ -11,6 +13,17 @@ export const currency: CurrencyProps = (cur, curType = 'INR') => {
     }).format(curConv)
   }
   return null
+}
+
+export const dateFmt = (value: Date | unknown, format?: string | boolean) => {
+  if (moment(value).isValid()) {
+    const isTime = typeof format === 'boolean' && !!format
+
+    return moment(value).format(
+      isTime ? 'DD MMM YYYY, hh:mm A' : (format as string) || 'DD MMM YYYY',
+    )
+  }
+  return ''
 }
 
 export const getEnv = (value?: string): string => {
@@ -25,4 +38,14 @@ export const logError = (message: any): void => {
   if (__DEV__) {
     console.error(message)
   }
+}
+
+export const nullify = (value: any): any => {
+  return Object.keys(value || {}).reduce((a, key: any) => {
+    const curValue = value[key]
+    return {
+      ...a,
+      [key]: curValue || curValue === 0 ? curValue : null,
+    }
+  }, {})
 }

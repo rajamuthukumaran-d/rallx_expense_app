@@ -1,4 +1,4 @@
 import layout from './layout'
-import { fonts } from './common'
+import { fontsColor, fonts } from './common'
 
-export { layout, fonts }
+export { layout, fontsColor, fonts }

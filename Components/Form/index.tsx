@@ -1,0 +1,145 @@
+import React from 'react'
+import {
+  Control,
+  Controller,
+  FieldErrors,
+  RegisterOptions,
+} from 'react-hook-form'
+import { TextField } from '../Input'
+import DatePicker, { DatePickerProps } from '../Input/DatePicker'
+import { SelectProps, Select } from '../Input/Select'
+import TextArea, { TextAreaProps } from '../Input/TextArea'
+import { TextFieldProps } from '../Input/TextField'
+
+export type FormFieldCommonProps<T = any> = {
+  name: string
+  control: Control<T>
+  defaultValue?: any
+  rules?: Exclude<
+    RegisterOptions,
+    'valueAsNumber' | 'valueAsDate' | 'setValueAs'
+  >
+  errors?: FieldErrors<T>
+}
+
+// ----------------- Text field ------------------------------------------
+
+export type FormTextFieldProps = FormFieldCommonProps & TextFieldProps
+
+export const FormTextField: React.FC<FormTextFieldProps> = ({
+  name,
+  control,
+  defaultValue,
+  rules = {},
+  errors,
+  ...rest
+}) => {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      defaultValue={defaultValue}
+      rules={{ required: rest.isRequired ? 'Required' : '', ...rules }}
+      render={({ field: { onChange, value, onBlur } }) => (
+        <TextField
+          {...rest}
+          onBlur={onBlur}
+          value={value}
+          onChangeText={(e: any) => onChange(e)}
+          error={errors?.[name]?.message}
+        />
+      )}
+    />
+  )
+}
+
+// -------------------- Select ------------------------------------------
+
+export type FormSelectFieldProps = FormFieldCommonProps & SelectProps
+
+export const FormSelectField: React.FC<FormSelectFieldProps> = ({
+  name,
+  control,
+  defaultValue,
+  rules,
+  errors,
+  ...rest
+}) => {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      defaultValue={defaultValue}
+      rules={{ required: rest.isRequired ? 'Required' : '', ...rules }}
+      render={({ field: { onChange, value } }) => (
+        <Select
+          {...rest}
+          selectedValue={value}
+          onValueChange={(e: any) => onChange(e)}
+          error={errors?.[name]?.message}
+        />
+      )}
+    />
+  )
+}
+
+// -------------------- Date ------------------------------------------
+
+export type FormDatePickerProps = FormFieldCommonProps & DatePickerProps
+
+export const FormDatePicker: React.FC<FormDatePickerProps> = ({
+  name,
+  control,
+  defaultValue,
+  rules,
+  errors,
+  ...rest
+}) => {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      defaultValue={defaultValue}
+      rules={{ required: rest.isRequired ? 'Required' : '', ...rules }}
+      render={({ field: { onChange, value } }) => (
+        <DatePicker
+          {...rest}
+          value={value}
+          onChange={(e: any) => onChange(e)}
+          error={errors?.[name]?.message}
+        />
+      )}
+    />
+  )
+}
+
+// -------------------- Text Area ---------------------------------------
+
+export type FormTextAreaProps = FormFieldCommonProps & TextAreaProps
+
+export const FormTextArea: React.FC<FormTextFieldProps> = ({
+  name,
+  control,
+  defaultValue,
+  rules = {},
+  errors,
+  ...rest
+}) => {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      defaultValue={defaultValue}
+      rules={{ required: rest.isRequired ? 'Required' : '', ...rules }}
+      render={({ field: { onChange, value, onBlur } }) => (
+        <TextArea
+          {...rest}
+          onBlur={onBlur}
+          value={value}
+          onChangeText={(e: any) => onChange(e)}
+          error={errors?.[name]?.message}
+        />
+      )}
+    />
+  )
+}

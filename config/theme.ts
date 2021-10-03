@@ -5,6 +5,7 @@ export const palatte = {
     300: '#6e318f',
     400: '#6e318f',
     500: '#420264',
+    600: '#702A65',
   },
   blue: {
     500: '#051937',
@@ -31,6 +32,10 @@ export const palatte = {
 }
 
 export const colors = {
+  purple100: palatte.primary[100],
+  purple200: palatte.primary[200],
+  purple300: palatte.primary[300],
+  purple400: palatte.primary[400],
   main: palatte.primary[500],
 
   positive: palatte.green[500],

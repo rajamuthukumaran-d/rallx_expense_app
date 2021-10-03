@@ -5,7 +5,7 @@ import firebase from 'firebase'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
 
 import { AntDesign } from '@expo/vector-icons'
-import { Text } from '../../Components/Input'
+import { Text } from '../../components/Input'
 import env from '../../config/env'
 import { logError } from '../../utils/commonFunctions'
 

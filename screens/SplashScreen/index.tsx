@@ -1,6 +1,6 @@
 import React from 'react'
 import { View, Text as RNText } from 'react-native'
-import SafeView from '../../Components/SafeView'
+import SafeView from '../../components/SafeView'
 import { colors } from '../../config/theme'
 
 const SplashScreen: React.FC = () => {
