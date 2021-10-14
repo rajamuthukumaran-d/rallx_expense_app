@@ -1,22 +1,23 @@
-import {
-  Connection,
-  Repository,
-  LessThanOrEqual,
-  MoreThanOrEqual,
-} from 'typeorm'
+import { isEmpty } from 'lodash'
+import moment from 'moment'
+import { Connection, Repository, Between } from 'typeorm'
 import { RepoData } from '..'
 import { AuthObject } from '../../components/Authendication'
-import { DateRange } from '../../utils/commonTypes'
+import { calcTransaction, logError } from '../../utils/commonFunctions'
 import {
   genPromise,
   Options,
   insertTypeObject,
 } from '../../utils/functionCreater'
-import { ExpenseType } from '../constants/enums'
 import { Account } from '../entities/account'
 import { Category } from '../entities/category'
 import { Expense } from '../entities/expense'
-import { Transaction } from '../interface/expense'
+import {
+  BalancePeriod,
+  ExpenseFilter,
+  Transaction,
+  TransactionBalance,
+} from '../interface/expense'
 
 export class ExpenseController {
   private repo: Repository<Expense>
@@ -31,47 +32,192 @@ export class ExpenseController {
     this.userInfo = args.authInfo
   }
 
-  getExpense = (range: DateRange, type?: ExpenseType): Promise<Expense[]> => {
+  getExpense = async (
+    options?: Options & { filter?: ExpenseFilter },
+  ): Promise<Expense[]> => {
+    const { date, account, category, transaction, period, ...otherFilters } =
+      options?.filter || {}
+
+    let repoFilter: any = {}
+
+    // Date
+    const range = {
+      startDate:
+        date?.startDate ||
+        moment()
+          .startOf(period || 'month')
+          .toISOString(),
+      endDate:
+        date?.endDate ||
+        moment()
+          .endOf(period || 'month')
+          .toISOString(),
+    }
+    repoFilter = {
+      ...repoFilter,
+      date: Between(range.startDate, range.endDate),
+    }
+
+    // Transaction
+    if (!isEmpty(transaction)) {
+      repoFilter = {
+        ...repoFilter,
+        transaction: Between(transaction.min, transaction.max),
+      }
+    }
+
+    // Account
+    if (account) {
+      const accountFilter = await insertTypeObject(account, this.conn, Account)
+      repoFilter = {
+        ...repoFilter,
+        account: accountFilter,
+      }
+    }
+
+    // Category
+    if (category) {
+      const categoryFilter = await insertTypeObject(
+        category,
+        this.conn,
+        Category,
+      )
+      repoFilter = {
+        ...repoFilter,
+        category: categoryFilter,
+      }
+    }
+
     return genPromise(() =>
       this.repo.find({
         where: {
           user_id: this.userInfo.uid,
-          date:
-            MoreThanOrEqual(range.startDate) && LessThanOrEqual(range.endDate),
-          type,
+          ...repoFilter,
+          ...(otherFilters || {}),
         },
       }),
     )
   }
 
-  addExpense = (data: Transaction, options: Options) => {
+  getBalance = async (filter?: BalancePeriod): Promise<TransactionBalance> => {
+    const { date, includeAllBal, period } = filter || {}
+
+    try {
+      // Date
+      const range = {
+        startDate: moment(date?.startDate)
+          .startOf(period || 'month')
+          .format('YYYY-MM-DD HH:MM:SS.SSS'),
+
+        endDate: moment(date?.endDate || date?.startDate)
+          .endOf(period || 'month')
+          .format('YYYY-MM-DD HH:MM:SS.SSS'),
+      }
+
+      const res = await (includeAllBal
+        ? this.repo
+            .createQueryBuilder('exp')
+            .select('exp.type', 'type')
+            .addSelect(`SUM(exp.transaction)`, 'sum')
+            .groupBy('exp.type')
+            .where(
+              `exp.user_id = :uid AND exp.date > :startDate AND exp.date < :endDate`,
+              {
+                uid: this.userInfo.uid,
+                startDate: range.startDate,
+                endDate: range.endDate,
+              },
+            )
+            .getRawMany()
+        : this.repo
+            .createQueryBuilder('exp')
+            .select('exp.type', 'type')
+            .addSelect(`SUM(exp.transaction)`, 'sum')
+            .groupBy('exp.type')
+            .leftJoin('exp.account', 'acc')
+            .where(
+              `exp.user_id = :uid AND exp.date > :startDate AND exp.date < :endDate AND acc.include_in_bal = :showAllBal`,
+              {
+                uid: this.userInfo.uid,
+                startDate: range.startDate,
+                endDate: range.endDate,
+                showAllBal: 1,
+              },
+            )
+            .getRawMany())
+
+      return res?.reduce((acc: any, cur: any) => {
+        return {
+          ...acc,
+          [cur.type]: cur.sum,
+        }
+      }, {})
+    } catch (e) {
+      logError(e)
+      return {
+        income: 0,
+        expense: 0,
+        transfer: 0,
+      }
+    }
+  }
+
+  addExpense = async (data: Transaction, options: Options) => {
     return genPromise(async () => {
       const category = await insertTypeObject(
         data.category,
         this.conn,
         Category,
       )
-      const account = await insertTypeObject(data.account, this.conn, Account)
+      const account: Account = await insertTypeObject(
+        data.account,
+        this.conn,
+        Account,
+      )
 
       const expense = this.repo.create({
         ...(data as any),
         user_id: this.userInfo.uid,
         category,
-        account,
+        account: {
+          ...account,
+          balance: calcTransaction(
+            account.balance,
+            data.transaction,
+            data.type,
+          ),
+        },
       })
 
-      return this.repo.save(expense)
+      const addExpense = () => this.repo.save(expense)
+      const addAccount = () =>
+        this.conn.getRepository(Account).update(
+          { id: account.id },
+          {
+            balance: calcTransaction(
+              account.balance,
+              data.transaction,
+              data.type,
+            ),
+          },
+        )
+
+      return Promise.all([addExpense(), addAccount()])
     }, options)
   }
 
-  updateExpense = () => (id: string, data: Transaction, options: Options) => {
+  updateExpense = (id: string, data: Transaction, options: Options) => {
     return genPromise(async () => {
       const category = await insertTypeObject(
         data.category,
         this.conn,
         Category,
       )
-      const account = await insertTypeObject(data.account, this.conn, Account)
+      const account: Account = await insertTypeObject(
+        data.account,
+        this.conn,
+        Account,
+      )
 
       const updates = {
         ...(data as any),
@@ -79,7 +225,20 @@ export class ExpenseController {
         account,
       }
 
-      return this.repo.update({ id }, updates)
+      const updateExpense = () => this.repo.update({ id }, updates)
+      const updateAccount = () =>
+        this.conn.getRepository(Account).update(
+          { id: account.id },
+          {
+            balance: calcTransaction(
+              account.balance,
+              data.transaction,
+              data.type,
+            ),
+          },
+        )
+
+      return Promise.all([updateExpense, updateAccount])
     }, options)
   }
 

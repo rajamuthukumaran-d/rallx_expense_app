@@ -1,4 +1,6 @@
 import moment from 'moment'
+import { ExpenseType } from '../data/constants/expense'
+import { NumChar } from './commonTypes'
 
 export type CurrencyProps = (
   cur: number | string,
@@ -45,7 +47,22 @@ export const nullify = (value: any): any => {
     const curValue = value[key]
     return {
       ...a,
-      [key]: curValue || curValue === 0 ? curValue : null,
+      [key]: curValue || curValue === 0 || curValue === false ? curValue : null,
     }
   }, {})
+}
+
+export const calcTransaction = (
+  balance: NumChar,
+  transaction: NumChar,
+  type: ExpenseType,
+) => {
+  const calcBal = typeof balance === 'string' ? parseInt(balance) : balance
+  const calcTrx =
+    typeof transaction === 'string' ? parseInt(transaction) : transaction
+
+  if (type === ExpenseType.income) {
+    return calcBal + calcTrx
+  }
+  return calcBal - calcTrx
 }

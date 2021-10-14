@@ -9,6 +9,7 @@ import Account from '../../screens/Account'
 import Settings from '../../screens/Settings'
 import { colors } from '../../config/theme'
 import { fonts } from '../../mixins'
+import AddExpense from '../../screens/Expense/AddExpense'
 
 const Tab = createBottomTabNavigator()
 
@@ -63,8 +64,8 @@ const Navigation: React.FC = (): React.ReactElement => {
           }}
         />
         <Tab.Screen
-          name={routes.expense.add}
-          component={Expense}
+          name={`${routes.expense.add}_tab`}
+          component={AddExpense}
           options={{
             tabBarLabel: '',
             tabBarIcon: () => (
@@ -79,6 +80,12 @@ const Navigation: React.FC = (): React.ReactElement => {
               </Box>
             ),
           }}
+          listeners={({ navigation }) => ({
+            tabPress: e => {
+              e.preventDefault()
+              navigation.navigate(routes.expense.add)
+            },
+          })}
         />
         <Tab.Screen
           name={routes.account.default}

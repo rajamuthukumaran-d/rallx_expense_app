@@ -5,6 +5,7 @@ import { CommonInputProps, InputWrapper } from './InputWrapper'
 export type TextFieldProps = {
   secureTextEntry?: boolean
   keyboardType?: 'numeric' | string
+  disabled?: boolean
 } & IInputProps &
   CommonInputProps
 
@@ -15,6 +16,8 @@ const TextField: React.FC<TextFieldProps> = ({
   errorProps,
   containerProps,
   isRequired,
+  isDisabled,
+  disabled,
   ...rest
 }) => {
   const commonProps = {
@@ -28,7 +31,7 @@ const TextField: React.FC<TextFieldProps> = ({
 
   return (
     <InputWrapper {...commonProps}>
-      <Input {...rest} />
+      <Input isDisabled={isDisabled || disabled} {...rest} />
     </InputWrapper>
   )
 }

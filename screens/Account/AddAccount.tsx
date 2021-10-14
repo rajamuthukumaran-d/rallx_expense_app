@@ -1,15 +1,16 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import { Box, Button } from 'native-base'
 import { useForm } from 'react-hook-form'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { useDatabase } from '../../data'
 import { AccountData } from '../../data/interface/account'
-import { AccountTypes, accountType } from '../../data/constants/accountType'
+import { AccountTypes, accountType } from '../../data/constants/account'
 import {
   FormSelectField,
   FormTextField,
   FormTextArea,
   FormDatePicker,
+  FormCheckbox,
 } from '../../components/Form'
 import { ModelContainer } from '../../components/Layouts'
 import { nullify } from '../../utils/commonFunctions'
@@ -20,6 +21,7 @@ const AddAccount: React.FC<NativeStackScreenProps<any>> = ({
   route,
 }): React.ReactElement => {
   const database = useDatabase()
+  const [isLoading, setLoading] = useState(false)
 
   const existingData = useMemo(() => {
     return route.params?.data
@@ -34,6 +36,7 @@ const AddAccount: React.FC<NativeStackScreenProps<any>> = ({
     exp_date: existingData?.exp_date || '',
     due_date: existingData?.due_date || '',
     description: existingData?.description || '',
+    include_in_bal: existingData?.include_in_bal ?? true,
   }
 
   const {
@@ -54,14 +57,14 @@ const AddAccount: React.FC<NativeStackScreenProps<any>> = ({
 
   const updateAccount = (data: AccountData) => {
     database.accountRepo
-      .updateAccount(existingData.id, data)
+      .updateAccount(existingData.id, data, { setLoading })
       .then(() => navigation.goBack())
   }
 
   const deleteAccount = () => {
     if (existingData) {
       database.accountRepo
-        .removeAccount(existingData?.id)
+        .removeAccount(existingData?.id, { setLoading })
         .then(() => navigation.goBack())
     }
   }
@@ -87,10 +90,13 @@ const AddAccount: React.FC<NativeStackScreenProps<any>> = ({
               bg="red.500"
               mb={5}
               label="Delete"
+              disabled={isLoading}
               onApply={deleteAccount}
             />
           )}
-          <Button onPress={handleSubmit(onSubmit)}>Save</Button>
+          <Button disabled={isLoading} onPress={handleSubmit(onSubmit)}>
+            Save
+          </Button>
         </Box>
       }
     >
@@ -121,6 +127,10 @@ const AddAccount: React.FC<NativeStackScreenProps<any>> = ({
       <FormDatePicker name="exp_date" label="Expiry Date" {...formProps} />
 
       <FormTextArea name="description" label="Description" {...formProps} />
+
+      <FormCheckbox name="include_in_bal" {...formProps}>
+        Include in balance
+      </FormCheckbox>
     </ModelContainer>
   )
 }

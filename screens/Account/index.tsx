@@ -1,7 +1,7 @@
-import React, { useCallback, useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { Box, ScrollView } from 'native-base'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
-import { useFocusEffect } from '@react-navigation/core'
+import { isEmpty } from 'lodash'
 import Heading from '../../components/Heading'
 import { ScreenContainer } from '../../components/Layouts'
 import { RoundButton } from '../../components/Input/Button'
@@ -9,10 +9,11 @@ import { fonts, layout } from '../../mixins'
 import { routes } from '../../config/routes'
 import { Account as IAccount } from '../../data/entities/account'
 import { useDatabase } from '../../data'
-import { accountType } from '../../data/constants/accountType'
+import { getAccountType } from '../../data/constants/account'
 import { Text } from '../../components/Input'
 import AccountCard from './components/AccountCard'
 import { LoadingText } from '../../components/Loader'
+import useMountEffect from '../../hooks/useMountEffect'
 
 export const accountScreens = {
   add: 'add',
@@ -25,15 +26,6 @@ const Account: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
     {},
   )
   const [isLoading, setLoading] = useState(false)
-
-  const accountTypes = useMemo(() => {
-    return accountType.reduce((a, entry) => {
-      return {
-        ...a,
-        [entry.id]: entry.name,
-      }
-    }, {})
-  }, [])
 
   // -------------------- Database ops -------------------------------------
 
@@ -61,12 +53,9 @@ const Account: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
 
   // ------------------------- Events -------------------------------------
 
-  useFocusEffect(
-    useCallback(() => {
-      getAccounts()
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []),
-  )
+  useMountEffect(() => {
+    getAccounts()
+  }, [])
 
   return (
     <ScreenContainer>
@@ -75,7 +64,7 @@ const Account: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
         <RoundButton onPress={() => openAddAccount()} />
       </Box>
 
-      {isLoading ? (
+      {isLoading && isEmpty(accountList) ? (
         <LoadingText />
       ) : (
         <ScrollView>
@@ -84,7 +73,7 @@ const Account: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
               return (
                 <Box key={accType} mb="6">
                   <Text fontFamily={fonts.Montserrat600} color="primary.200">
-                    {accountTypes?.[accType]}
+                    {getAccountType?.[accType]}
                   </Text>
                   <Box>
                     {accountList?.[accType].map(acc => (

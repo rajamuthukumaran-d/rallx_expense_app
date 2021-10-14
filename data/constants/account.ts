@@ -31,3 +31,10 @@ export const accountType = [
     isLoan: true,
   },
 ]
+
+export const getAccountType = accountType.reduce((a, entry) => {
+  return {
+    ...a,
+    [entry.id]: entry.name,
+  }
+}, {})

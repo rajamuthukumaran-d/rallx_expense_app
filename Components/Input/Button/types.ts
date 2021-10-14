@@ -12,7 +12,11 @@ export type AddButtonProps = {
 } & CommonButtonProps &
   IBoxProps
 
-export type CustomButtonProps = CommonButtonProps & IBoxProps
+export type CustomButtonProps = {
+  disabled?: boolean
+  isDisabled?: boolean
+} & CommonButtonProps &
+  IBoxProps
 
 export type ConfirmationButtonProps = {
   msg?: string

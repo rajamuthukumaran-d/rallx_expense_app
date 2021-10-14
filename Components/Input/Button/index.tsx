@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { Box, Button, Popover, Pressable } from 'native-base'
+import { Box, Button, Popover } from 'native-base'
+import { Pressable } from 'react-native'
 import { MaterialIcons } from '@expo/vector-icons'
 import {
   AddButtonProps,
@@ -37,11 +38,13 @@ export const RoundButton: React.FC<AddButtonProps> = ({
 export const CustomButton: React.FC<CustomButtonProps> = ({
   children,
   onPress,
+  disabled,
+  isDisabled,
   ...rest
 }) => (
-  <Box {...rest}>
-    <Pressable onPress={onPress}>{children}</Pressable>
-  </Box>
+  <Pressable disabled={disabled || isDisabled} onPress={onPress}>
+    <Box {...rest}>{children}</Box>
+  </Pressable>
 )
 
 // -----------------------------------------------------------------------
@@ -87,19 +90,11 @@ export const ConfirmationButton: React.FC<ConfirmationButtonProps> = ({
         borderRadius="xl"
       >
         <Popover.Arrow />
-        {/* <Popover.CloseButton />
-        <Popover.Header>Confirmation</Popover.Header> */}
         <Popover.Body>
           <Text textAlign="center">{msg || defaultMsg}</Text>
         </Popover.Body>
         <Popover.Footer justifyContent="center">
           <Button.Group justifyContent="space-between">
-            {/* <Button size="sm" variant="ghost" onPress={onCancel}>
-              <Text color="red.500">No</Text>
-            </Button>
-            <Button size="sm" bg="green.600" onPress={onApply || onPress}>
-              Yes
-            </Button> */}
             <CustomButton mx={5} onPress={handleSelection}>
               <MaterialIcons name="close" size={30} color={colors.negative} />
             </CustomButton>

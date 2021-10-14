@@ -27,5 +27,8 @@ export class Account {
   due_date!: Date
 
   @Column({ nullable: true })
+  include_in_bal!: boolean
+
+  @Column({ nullable: true })
   description!: string
 }

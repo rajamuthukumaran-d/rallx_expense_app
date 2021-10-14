@@ -6,6 +6,7 @@ import {
   RegisterOptions,
 } from 'react-hook-form'
 import { TextField } from '../Input'
+import Checkbox, { CheckboxProps } from '../Input/Checkbox'
 import DatePicker, { DatePickerProps } from '../Input/DatePicker'
 import { SelectProps, Select } from '../Input/Select'
 import TextArea, { TextAreaProps } from '../Input/TextArea'
@@ -20,6 +21,7 @@ export type FormFieldCommonProps<T = any> = {
     'valueAsNumber' | 'valueAsDate' | 'setValueAs'
   >
   errors?: FieldErrors<T>
+  isRequired?: boolean
 }
 
 // ----------------- Text field ------------------------------------------
@@ -138,6 +140,36 @@ export const FormTextArea: React.FC<FormTextFieldProps> = ({
           value={value}
           onChangeText={(e: any) => onChange(e)}
           error={errors?.[name]?.message}
+        />
+      )}
+    />
+  )
+}
+
+// -------------------- Checkbox -------------------------------------
+
+export type FormCheckboxProps = FormFieldCommonProps & CheckboxProps
+
+export const FormCheckbox: React.FC<FormCheckboxProps> = ({
+  name,
+  control,
+  defaultValue,
+  rules = {},
+  // errors,
+  ...rest
+}) => {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      defaultValue={defaultValue}
+      rules={{ required: rest.isRequired ? 'Required' : '', ...rules }}
+      render={({ field: { onChange, value } }) => (
+        <Checkbox
+          {...rest}
+          isChecked={value}
+          onChange={isSelected => onChange(isSelected)}
+          // error={errors?.[name]?.message}
         />
       )}
     />

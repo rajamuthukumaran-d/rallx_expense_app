@@ -36,6 +36,15 @@ export class Expense {
   @Column()
   date!: Date
 
+  @Column()
+  cashback!: Expense[]
+
+  @Column()
+  isCashback!: boolean
+
+  @Column()
+  exp_date!: Date
+
   @Column({ nullable: true })
   description!: string
 }

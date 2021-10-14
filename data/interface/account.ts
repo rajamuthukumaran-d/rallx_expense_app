@@ -1,4 +1,4 @@
-import { AccountTypes } from '../constants/accountType'
+import { AccountTypes } from '../constants/account'
 
 export type AccountData = {
   name: string
@@ -8,4 +8,5 @@ export type AccountData = {
   exp_date?: Date
   due_date?: Date
   description?: string
+  include_in_bal?: boolean
 }
