@@ -10,7 +10,8 @@
     "lint:fix": "eslint --fix \"./**/*.{ts,tsx,js}\"",
     "prettier": "prettier -w \"./**/*.{ts,tsx,js}\"",
     "prepare": "husky install",
-    "checkcommit": "lint-staged"
+    "checkcommit": "lint-staged",
+    "cmt": "clear && git-cz"
   },
   "dependencies": {
     "@config-plugins/android-jsc-intl": "^0.0.0",
@@ -47,6 +48,8 @@
   },
   "devDependencies": {
     "@babel/core": "^7.9.0",
+    "@commitlint/cli": "^13.2.1",
+    "@commitlint/config-conventional": "^13.2.0",
     "@types/lodash": "^4.14.174",
     "@types/react": "~16.9.35",
     "@types/react-native": "~0.63.2",
@@ -61,6 +64,7 @@
     "eslint-plugin-prettier": "^3.4.0",
     "eslint-plugin-react": "^7.24.0",
     "eslint-plugin-react-hooks": "^4.2.0",
+    "git-cz": "^4.8.0",
     "husky": "^7.0.0",
     "lint-staged": "^11.1.2",
     "prettier": "^2.3.2",
@@ -71,6 +75,11 @@
     "./**/*.{js,ts,tsx}": [
       "prettier -w \"./**/*.{ts,tsx,js}\"",
       "eslint . --ext .js,.jsx,.ts,.tsx --max-warnings=0"
+    ]
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
     ]
   }
 }
