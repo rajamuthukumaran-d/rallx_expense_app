@@ -14,6 +14,11 @@ export type ExpenseFilter = {
   period?: moment.unitOfTime.StartOf
 }
 
+export type TransferTo = {
+  accound: string | Account
+  amount: number
+}
+
 export type Transaction = {
   name: string
   type: ExpenseType
@@ -22,6 +27,9 @@ export type Transaction = {
   transaction: number
   date: Date
   description?: string
+  transferTo?: string | Account
+  cashback?: TransferTo[]
+  additionalAccounts?: TransferTo[]
 }
 
 export type BalancePeriod = {

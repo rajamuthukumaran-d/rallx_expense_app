@@ -9,6 +9,7 @@ import {
   Options,
   insertTypeObject,
 } from '../../utils/functionCreater'
+import { ExpenseType } from '../constants/expense'
 import { Account } from '../entities/account'
 import { Category } from '../entities/category'
 import { Expense } from '../entities/expense'
@@ -164,45 +165,172 @@ export class ExpenseController {
 
   addExpense = async (data: Transaction, options: Options) => {
     return genPromise(async () => {
-      const category = await insertTypeObject(
-        data.category,
-        this.conn,
-        Category,
-      )
-      const account: Account = await insertTypeObject(
-        data.account,
+      const {
+        account,
+        category,
+        additionalAccounts,
+        cashback,
+        transferTo,
+        transaction,
+        type,
+        ...rest
+      } = data || {}
+
+      // -------------------- Sub entries & var ---------------------------------
+
+      const categoryObj = await insertTypeObject(category, this.conn, Category)
+      const accountObj: Account = await insertTypeObject(
+        account,
         this.conn,
         Account,
       )
 
-      const expense = this.repo.create({
-        ...(data as any),
-        user_id: this.userInfo.uid,
-        category,
-        account: {
-          ...account,
-          balance: calcTransaction(
-            account.balance,
-            data.transaction,
-            data.type,
-          ),
-        },
-      })
+      const additionalAccountsStr = additionalAccounts?.length
+        ? JSON.stringify(
+            additionalAccounts.map(acc => acc.accound).push(accountObj.id),
+          )
+        : null
+      const cashbackStr = cashback?.length
+        ? JSON.stringify(cashback.map(acc => acc.accound))
+        : null
 
+      // -----------------------------------------------------------------------
+
+      // ------ Main expense ------
+      const expense = this.repo.create({
+        ...rest,
+        user_id: this.userInfo.uid,
+        category: categoryObj,
+        account: accountObj,
+        additional_accounts: additionalAccountsStr,
+        cashback: cashbackStr,
+        transaction,
+        type,
+        is_linked_transaction: false,
+      })
       const addExpense = () => this.repo.save(expense)
+
+      // ----- Account linked with main expense -----
       const addAccount = () =>
         this.conn.getRepository(Account).update(
-          { id: account.id },
+          { id: accountObj.id },
           {
             balance: calcTransaction(
-              account.balance,
-              data.transaction,
-              data.type,
+              accountObj.balance,
+              transaction,
+              type === ExpenseType.transfer ? ExpenseType.expense : type,
             ),
           },
         )
 
-      return Promise.all([addExpense(), addAccount()])
+      // -------------------- Transfer -------------------------------------
+      if (type !== ExpenseType.transfer) {
+        const xfrAccountObj: Account = await insertTypeObject(
+          transferTo,
+          this.conn,
+          Account,
+        )
+
+        const transferAccount = () =>
+          this.conn.getRepository(Account).update(
+            { id: xfrAccountObj.id },
+            {
+              balance: calcTransaction(
+                accountObj.balance,
+                transaction,
+                ExpenseType.income,
+              ),
+            },
+          )
+
+        return Promise.all([addExpense(), addAccount(), transferAccount()])
+      }
+      // -----------------------------------------------------------------------
+
+      // ------ Expense from addtional accounts ------
+      const addAdditionalExp = () =>
+        additionalAccounts.map(async exp => {
+          const subAccountObj: Account = await insertTypeObject(
+            exp.accound,
+            this.conn,
+            Account,
+          )
+
+          // Sub expense
+          const subExp = this.repo.create({
+            ...rest,
+            user_id: this.userInfo.uid,
+            category: categoryObj,
+            account: subAccountObj,
+            additional_accounts: additionalAccountsStr,
+            cashback: cashbackStr,
+            transaction: exp.amount,
+            type,
+            is_linked_transaction: true,
+          })
+          const addSubExp = () => this.repo.save(subExp)
+
+          // sub account
+          const addSubAcc = () =>
+            this.conn.getRepository(Account).update(
+              { id: subAccountObj.id },
+              {
+                balance: calcTransaction(
+                  subAccountObj.balance,
+                  exp.amount,
+                  type,
+                ),
+              },
+            )
+
+          return Promise.all([addSubExp(), addSubAcc()])
+        })
+
+      // ------- Cashback -------
+      const addCashback = () =>
+        cashback.map(async cb => {
+          const subAccountObj: Account = await insertTypeObject(
+            cb.accound,
+            this.conn,
+            Account,
+          )
+
+          // sub transaction
+          const subExp = this.repo.create({
+            ...rest,
+            user_id: this.userInfo.uid,
+            category: categoryObj,
+            account: subAccountObj,
+            additional_accounts: additionalAccountsStr,
+            cashback: cashbackStr,
+            transaction: cb.amount,
+            type: ExpenseType.income,
+            is_linked_transaction: true,
+          })
+          const addSubExp = () => this.repo.save(subExp)
+
+          // sub account
+          const addSubAcc = () =>
+            this.conn.getRepository(Account).update(
+              { id: subAccountObj.id },
+              {
+                balance: calcTransaction(
+                  subAccountObj.balance,
+                  cb.amount,
+                  ExpenseType.income,
+                ),
+              },
+            )
+
+          return Promise.all([addSubExp(), addSubAcc()])
+        })
+
+      return Promise.all([
+        addExpense(),
+        addAccount(),
+        addAdditionalExp(),
+        addCashback(),
+      ])
     }, options)
   }
 

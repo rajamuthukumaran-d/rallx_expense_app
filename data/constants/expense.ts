@@ -15,7 +15,7 @@ export const expenseType = [
   },
   {
     id: 'transfer',
-    name: 'Transfer',
+    name: 'Transfer or CC payment',
   },
 ]
 

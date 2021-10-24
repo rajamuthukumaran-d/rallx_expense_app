@@ -36,13 +36,19 @@ export class Expense {
   @Column()
   date!: Date
 
-  @Column()
-  cashback!: Expense[]
+  @Column({ nullable: true })
+  cashback!: string
+
+  @Column({ nullable: true })
+  additional_accounts!: string
+
+  @Column({ nullable: true })
+  reward_point!: number
 
   @Column()
-  isCashback!: boolean
+  is_linked_transaction!: boolean
 
-  @Column()
+  @Column({ nullable: true })
   exp_date!: Date
 
   @Column({ nullable: true })

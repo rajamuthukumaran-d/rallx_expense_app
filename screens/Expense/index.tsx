@@ -68,7 +68,7 @@ const Expense: React.FC = (): React.ReactElement => {
           </Text>
         </Box>
 
-        {!isLoading && days?.length && (
+        {!isLoading && !!days?.length && (
           <Box mb="130">
             <VirtualizedList
               data={days}
