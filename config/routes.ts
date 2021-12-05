@@ -9,13 +9,16 @@ export const routes = {
   expense: {
     default: 'expense',
     add: 'expense_add',
-    update: 'expense_update',
   },
 
   account: {
     default: 'account',
     add: 'account_add',
-    update: 'account_update',
+  },
+
+  loan: {
+    default: 'loan',
+    add: 'loan_add',
   },
 
   settings: {

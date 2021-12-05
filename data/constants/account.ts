@@ -1,9 +1,9 @@
 export enum AccountTypes {
   'bank' = 'bank',
   'wallet' = 'wallet',
+  'appCredit' = 'appCredit',
   'cash' = 'cash',
-  'credit_card' = 'credit_card',
-  'loan' = 'loan',
+  'other' = 'other',
 }
 
 export const accountType = [
@@ -14,21 +14,18 @@ export const accountType = [
   {
     id: 'wallet',
     name: 'Wallet',
-    hasExp: true,
+  },
+  {
+    id: 'appCredit',
+    name: 'App Credit',
   },
   {
     id: 'cash',
     name: 'Cash',
   },
   {
-    id: 'credit_card',
-    name: 'Credit card',
-    isLoan: true,
-  },
-  {
-    id: 'loan',
-    name: 'Loan',
-    isLoan: true,
+    id: 'other',
+    name: 'Other',
   },
 ]
 

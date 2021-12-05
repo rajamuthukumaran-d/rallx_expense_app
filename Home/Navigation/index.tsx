@@ -1,9 +1,14 @@
 import React from 'react'
 import { Box } from 'native-base'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import { MaterialIcons, Entypo } from '@expo/vector-icons'
+import {
+  MaterialIcons,
+  Entypo,
+  FontAwesome5,
+  FontAwesome,
+} from '@expo/vector-icons'
+
 import { routes } from '../../config/routes'
-import Dashboard from '../../screens/Dashboard'
 import Expense from '../../screens/Expense'
 import Account from '../../screens/Account'
 import Settings from '../../screens/Settings'
@@ -36,7 +41,7 @@ const Navigation: React.FC = (): React.ReactElement => {
           tabBarInactiveTintColor: colors.textW,
         }}
       >
-        <Tab.Screen
+        {/* <Tab.Screen
           name={routes.dashboard.default}
           component={Dashboard}
           options={{
@@ -49,14 +54,27 @@ const Navigation: React.FC = (): React.ReactElement => {
               />
             ),
           }}
-        />
+        /> */}
         <Tab.Screen
           name={routes.expense.default}
           component={Expense}
           options={{
             tabBarIcon: ({ focused }) => (
-              <MaterialIcons
-                name="notes"
+              <FontAwesome5
+                name="money-bill-wave"
+                size={24}
+                color={focused ? colors.purple200 : colors.textW}
+              />
+            ),
+          }}
+        />
+        <Tab.Screen
+          name={routes.account.default}
+          component={Account}
+          options={{
+            tabBarIcon: ({ focused }) => (
+              <Entypo
+                name="wallet"
                 size={24}
                 color={focused ? colors.purple200 : colors.textW}
               />
@@ -88,12 +106,12 @@ const Navigation: React.FC = (): React.ReactElement => {
           })}
         />
         <Tab.Screen
-          name={routes.account.default}
+          name={routes.loan.default}
           component={Account}
           options={{
             tabBarIcon: ({ focused }) => (
-              <Entypo
-                name="wallet"
+              <FontAwesome
+                name="credit-card-alt"
                 size={24}
                 color={focused ? colors.purple200 : colors.textW}
               />

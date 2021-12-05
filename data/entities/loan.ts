@@ -19,11 +19,14 @@ export class Loan {
   @Column()
   name!: string
 
+  @Column()
+  type!: string
+
   @ManyToOne(() => Category, { nullable: true })
   @JoinColumn()
   category: Category
 
-  @ManyToOne(() => Account)
+  @ManyToOne(() => Account, { nullable: true })
   @JoinColumn()
   account!: Account
 
@@ -46,7 +49,19 @@ export class Loan {
   interest!: number
 
   @Column({ nullable: true })
+  default_reward_point!: number
+
+  @Column({ nullable: true })
+  round_off_reward!: boolean
+
+  @Column({ nullable: true })
   fees!: number
+
+  @Column()
+  is_reloadable!: boolean
+
+  @Column()
+  is_autopay!: boolean
 
   @Column({ nullable: true })
   description!: string

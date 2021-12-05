@@ -3,7 +3,12 @@ import moment from 'moment'
 import { Connection, Repository, Between } from 'typeorm'
 import { RepoData } from '..'
 import { AuthObject } from '../../components/Authendication'
-import { calcTransaction, logError } from '../../utils/commonFunctions'
+import {
+  calcTransaction,
+  genUUID,
+  logError,
+  updateExistingTransaction,
+} from '../../utils/commonFunctions'
 import {
   genPromise,
   Options,
@@ -13,11 +18,14 @@ import { ExpenseType } from '../constants/expense'
 import { Account } from '../entities/account'
 import { Category } from '../entities/category'
 import { Expense } from '../entities/expense'
+import { Loan } from '../entities/loan'
 import {
   BalancePeriod,
   ExpenseFilter,
   Transaction,
   TransactionBalance,
+  UpdateTransaction,
+  ExpenseProcess,
 } from '../interface/expense'
 
 export class ExpenseController {
@@ -32,6 +40,8 @@ export class ExpenseController {
     this.conn = args.conn
     this.userInfo = args.authInfo
   }
+
+  // &&&&&&&&&&&&&&&&&&&&&&&& Get Expense &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 
   getExpense = async (
     options?: Options & { filter?: ExpenseFilter },
@@ -100,6 +110,8 @@ export class ExpenseController {
     )
   }
 
+  // &&&&&&&&&&&&&&&&&&&&&&&& Get Balance &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+
   getBalance = async (filter?: BalancePeriod): Promise<TransactionBalance> => {
     const { date, includeAllBal, period } = filter || {}
 
@@ -163,214 +175,449 @@ export class ExpenseController {
     }
   }
 
-  addExpense = async (data: Transaction, options: Options) => {
+  // &&&&&&&&&&&&&&&&&&&&&&&& Add Expense &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+
+  addExpense = async (data: Transaction, options?: Options) => {
     return genPromise(async () => {
-      const {
-        account,
+      const { accounts, category, ...rest } = data || {}
+
+      const categoryObj: Category = await insertTypeObject(
         category,
-        additionalAccounts,
-        cashback,
-        transferTo,
-        transaction,
-        type,
-        ...rest
-      } = data || {}
-
-      // -------------------- Sub entries & var ---------------------------------
-
-      const categoryObj = await insertTypeObject(category, this.conn, Category)
-      const accountObj: Account = await insertTypeObject(
-        account,
         this.conn,
-        Account,
+        Category,
       )
+      const trancsaction_id = genUUID()
 
-      const additionalAccountsStr = additionalAccounts?.length
-        ? JSON.stringify(
-            additionalAccounts.map(acc => acc.accound).push(accountObj.id),
+      const accTransactions = () =>
+        accounts?.forEach(async acc => {
+          // Retrieve transfer account
+          const transfer_account: Account = await insertTypeObject(
+            acc.transfer_account,
+            this.conn,
+            Account,
           )
-        : null
-      const cashbackStr = cashback?.length
-        ? JSON.stringify(cashback.map(acc => acc.accound))
-        : null
-
-      // -----------------------------------------------------------------------
-
-      // ------ Main expense ------
-      const expense = this.repo.create({
-        ...rest,
-        user_id: this.userInfo.uid,
-        category: categoryObj,
-        account: accountObj,
-        additional_accounts: additionalAccountsStr,
-        cashback: cashbackStr,
-        transaction,
-        type,
-        is_linked_transaction: false,
-      })
-      const addExpense = () => this.repo.save(expense)
-
-      // ----- Account linked with main expense -----
-      const addAccount = () =>
-        this.conn.getRepository(Account).update(
-          { id: accountObj.id },
-          {
-            balance: calcTransaction(
-              accountObj.balance,
-              transaction,
-              type === ExpenseType.transfer ? ExpenseType.expense : type,
-            ),
-          },
-        )
-
-      // -------------------- Transfer -------------------------------------
-      if (type !== ExpenseType.transfer) {
-        const xfrAccountObj: Account = await insertTypeObject(
-          transferTo,
-          this.conn,
-          Account,
-        )
-
-        const transferAccount = () =>
-          this.conn.getRepository(Account).update(
-            { id: xfrAccountObj.id },
-            {
-              balance: calcTransaction(
-                accountObj.balance,
-                transaction,
-                ExpenseType.income,
-              ),
-            },
+          const transfer_loan: Loan = await insertTypeObject(
+            acc.transfer_loan,
+            this.conn,
+            Loan,
           )
 
-        return Promise.all([addExpense(), addAccount(), transferAccount()])
-      }
-      // -----------------------------------------------------------------------
+          const doesnt_count =
+            acc?.doesnt_count ?? transfer_account
+              ? transfer_account.include_in_bal
+              : false
 
-      // ------ Expense from addtional accounts ------
-      const addAdditionalExp = () =>
-        additionalAccounts.map(async exp => {
-          const subAccountObj: Account = await insertTypeObject(
-            exp.accound,
+          // Common Exp data for loan and account
+          const expData = {
+            user_id: this.userInfo.uid,
+            category: categoryObj,
+            type: acc.process,
+            transaction: acc.amount,
+            transfer_account,
+            transfer_loan,
+            doesnt_count,
+            trancsaction_id,
+            ...rest,
+          }
+
+          // ========================= Update if loan =========================================
+          if (acc.loan) {
+            const loanObj: Loan = await insertTypeObject(
+              acc.loan,
+              this.conn,
+              Loan,
+            )
+
+            const expense = this.repo.create({
+              ...expData,
+              loan: loanObj,
+            })
+
+            const addExpense = () => this.repo.save(expense)
+
+            const updateLoan = () =>
+              this.conn.getRepository(Loan).update(
+                { id: loanObj.id },
+                {
+                  balance: calcTransaction(
+                    loanObj.balance,
+                    acc.amount,
+                    acc.process,
+                  ),
+                },
+              )
+
+            return Promise.all([addExpense(), updateLoan()])
+          }
+
+          // ========================= Update if account =========================================
+          const accObj: Account = await insertTypeObject(
+            acc.account,
             this.conn,
             Account,
           )
 
-          // Sub expense
-          const subExp = this.repo.create({
-            ...rest,
-            user_id: this.userInfo.uid,
-            category: categoryObj,
-            account: subAccountObj,
-            additional_accounts: additionalAccountsStr,
-            cashback: cashbackStr,
-            transaction: exp.amount,
-            type,
-            is_linked_transaction: true,
+          const expense = this.repo.create({
+            ...expData,
+            account: accObj,
           })
-          const addSubExp = () => this.repo.save(subExp)
 
-          // sub account
-          const addSubAcc = () =>
+          const addExpense = () => this.repo.save(expense)
+
+          const updateAccount = () =>
             this.conn.getRepository(Account).update(
-              { id: subAccountObj.id },
+              { id: accObj.id },
               {
                 balance: calcTransaction(
-                  subAccountObj.balance,
-                  exp.amount,
-                  type,
+                  accObj.balance,
+                  acc.amount,
+                  acc.process,
                 ),
               },
             )
 
-          return Promise.all([addSubExp(), addSubAcc()])
+          return Promise.all([addExpense(), updateAccount()])
         })
 
-      // ------- Cashback -------
-      const addCashback = () =>
-        cashback.map(async cb => {
-          const subAccountObj: Account = await insertTypeObject(
-            cb.accound,
-            this.conn,
-            Account,
-          )
+      // ====================================================================================
 
-          // sub transaction
-          const subExp = this.repo.create({
-            ...rest,
-            user_id: this.userInfo.uid,
-            category: categoryObj,
-            account: subAccountObj,
-            additional_accounts: additionalAccountsStr,
-            cashback: cashbackStr,
-            transaction: cb.amount,
-            type: ExpenseType.income,
-            is_linked_transaction: true,
-          })
-          const addSubExp = () => this.repo.save(subExp)
+      const process = accTransactions ? [accTransactions] : []
 
-          // sub account
-          const addSubAcc = () =>
-            this.conn.getRepository(Account).update(
-              { id: subAccountObj.id },
-              {
-                balance: calcTransaction(
-                  subAccountObj.balance,
-                  cb.amount,
-                  ExpenseType.income,
-                ),
-              },
-            )
-
-          return Promise.all([addSubExp(), addSubAcc()])
-        })
-
-      return Promise.all([
-        addExpense(),
-        addAccount(),
-        addAdditionalExp(),
-        addCashback(),
-      ])
+      return Promise.all(process)
     }, options)
   }
 
-  updateExpense = (id: string, data: Transaction, options: Options) => {
+  // &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&& Update Expense &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+
+  updateExpense = async (data: UpdateTransaction, options?: Options) => {
     return genPromise(async () => {
+      // -------------------- Retrieve other DB data ---------------------------------
+      const existingData: Expense = await insertTypeObject(
+        data.id,
+        this.conn,
+        Expense,
+      )
+
       const category = await insertTypeObject(
         data.category,
         this.conn,
         Category,
       )
+
+      // Retrieve accounts
       const account: Account = await insertTypeObject(
         data.account,
         this.conn,
         Account,
       )
+      const transfer_account: Account = await insertTypeObject(
+        data.transfer_account,
+        this.conn,
+        Account,
+      )
 
-      const updates = {
-        ...(data as any),
-        category,
-        account,
+      // Retrieve Loans
+      const loan: Loan = insertTypeObject(data.loan, this.conn, Loan)
+      const transfer_loan: Loan = await insertTypeObject(
+        data.transfer_loan,
+        this.conn,
+        Loan,
+      )
+
+      // --------------------------------------------------------------------------------
+
+      // Update if the account/loan
+      const process = []
+      const isTransactionChanged = data.transaction !== existingData.transaction
+      const isDiffAction = data.type !== existingData.type
+      const action = data.type as ExpenseProcess
+      const reverseAction =
+        data.type === ExpenseType.expense
+          ? ExpenseType.income
+          : ExpenseType.expense
+
+      // ========================= Transfer account =========================================
+
+      const isNewXferAccount =
+        transfer_account.id !== existingData.transfer_account.id || isDiffAction
+
+      if (isNewXferAccount) {
+        const updateOldXferAccount = () =>
+          this.conn.getRepository(Account).update(
+            { id: existingData.transfer_account.id },
+            {
+              balance: calcTransaction(
+                existingData.transfer_account.balance,
+                data.transaction,
+                action,
+              ),
+            },
+          )
+        process.push(updateOldXferAccount)
       }
 
-      const updateExpense = () => this.repo.update({ id }, updates)
-      const updateAccount = () =>
-        this.conn.getRepository(Account).update(
-          { id: account.id },
-          {
-            balance: calcTransaction(
+      if (isTransactionChanged || isNewXferAccount) {
+        const balance = isNewXferAccount
+          ? calcTransaction(transfer_account.balance, data.transaction, action)
+          : updateExistingTransaction(
+              transfer_account.balance,
+              data.transaction,
+              existingData.transaction,
+              reverseAction,
+            )
+
+        const updateNewXferAccount = () =>
+          this.conn.getRepository(Account).update(
+            { id: transfer_account.id },
+            {
+              balance,
+            },
+          )
+        process.push(updateNewXferAccount)
+      }
+
+      // ========================= Account =========================================
+
+      const isNewAccount =
+        account.id !== existingData.account.id || isDiffAction
+
+      if (isNewAccount) {
+        const updateOldAccount = () =>
+          this.conn.getRepository(Account).update(
+            { id: existingData.account.id },
+            {
+              balance: calcTransaction(
+                existingData.account.balance,
+                data.transaction,
+                reverseAction,
+              ),
+            },
+          )
+        process.push(updateOldAccount)
+      }
+
+      if (isTransactionChanged || isNewAccount) {
+        const balance = isNewAccount
+          ? calcTransaction(account.balance, data.transaction, action)
+          : updateExistingTransaction(
               account.balance,
               data.transaction,
-              data.type,
-            ),
-          },
-        )
+              existingData.transaction,
+              action,
+            )
 
-      return Promise.all([updateExpense, updateAccount])
+        const updateNewAccount = () =>
+          this.conn.getRepository(Account).update(
+            { id: account.id },
+            {
+              balance,
+            },
+          )
+        process.push(updateNewAccount)
+      }
+
+      // ========================= Transfer loan =========================================
+
+      const isNewXferLoan =
+        transfer_loan.id !== existingData.transfer_loan.id || isDiffAction
+
+      if (isNewXferLoan) {
+        const updateOldXferLoan = () =>
+          this.conn.getRepository(Loan).update(
+            { id: existingData.transfer_loan.id },
+            {
+              balance: calcTransaction(
+                existingData.transfer_loan.balance,
+                data.transaction,
+                action,
+              ),
+            },
+          )
+
+        process.push(updateOldXferLoan)
+      }
+
+      if (isTransactionChanged || isNewXferLoan) {
+        const balance = isNewXferLoan
+          ? calcTransaction(transfer_loan.balance, data.transaction, action)
+          : updateExistingTransaction(
+              transfer_loan.balance,
+              data.transaction,
+              existingData.transaction,
+              reverseAction,
+            )
+
+        const updateNewXferLoan = () =>
+          this.conn
+            .getRepository(Loan)
+            .update({ id: transfer_loan.id }, { balance })
+
+        process.push(updateNewXferLoan)
+      }
+
+      // ========================= Loan =========================================
+
+      const isNewLoan = loan.id !== existingData.loan.id || isDiffAction
+
+      if (isNewLoan) {
+        const updateOldLoan = () =>
+          this.conn.getRepository(Loan).update(
+            { id: existingData.loan.id },
+            {
+              balance: calcTransaction(
+                existingData.loan.balance,
+                data.transaction,
+                reverseAction,
+              ),
+            },
+          )
+
+        process.push(updateOldLoan)
+      }
+
+      if (isTransactionChanged || isDiffAction) {
+        const balance = isNewLoan
+          ? calcTransaction(loan.balance, data.transaction, action)
+          : updateExistingTransaction(
+              loan.balance,
+              data.transaction,
+              existingData.transaction,
+              action,
+            )
+
+        const updateNewLoan = () =>
+          this.conn.getRepository(Loan).update({ id: loan.id }, { balance })
+
+        process.push(updateNewLoan)
+      }
+
+      // ========================= Update Expense =========================================
+
+      const updates = {
+        ...data,
+        category,
+        account,
+        transfer_account,
+        loan,
+        transfer_loan,
+      }
+
+      const updateNewChanges = () => this.repo.update({ id: data.id }, updates)
+
+      process.push(updateNewChanges)
+
+      // ======================================================================
+
+      return Promise.all(process)
     }, options)
   }
 
+  // &&&&&&&&&&&&&&&&&&&&&&&&&& Delete Expense &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+
   deleteExpense = (id: string, options: Options) => {
-    return genPromise(async () => this.repo.delete({ id }), options)
+    return genPromise(async () => {
+      // -------------------- Retrieve other DB data ---------------------------------
+      const existingData: Expense = await insertTypeObject(
+        id,
+        this.conn,
+        Expense,
+      )
+
+      const process = []
+      const reverseAction =
+        existingData.type === ExpenseType.expense
+          ? ExpenseType.income
+          : ExpenseType.expense
+
+      // ========================= Update Account =========================================
+
+      const accountId = existingData?.account?.id
+
+      if (accountId) {
+        const updateAccount = () =>
+          this.conn.getRepository(Account).update(
+            { id: accountId },
+            {
+              balance: calcTransaction(
+                existingData.account.balance,
+                existingData.transaction,
+                reverseAction,
+              ),
+            },
+          )
+
+        process.push(updateAccount)
+      }
+
+      // ========================= Update transfer Acccount ===================================
+
+      const transferAccId = existingData?.transfer_account?.id
+
+      if (transferAccId) {
+        const updateXferAccount = () =>
+          this.conn.getRepository(Account).update(
+            { id: transferAccId },
+            {
+              balance: calcTransaction(
+                existingData.transfer_account.balance,
+                existingData.transaction,
+                existingData.type as ExpenseProcess,
+              ),
+            },
+          )
+
+        process.push(updateXferAccount)
+      }
+
+      // ========================= Update loan =========================================
+
+      const loanId = existingData?.loan?.id
+
+      if (loanId) {
+        const updateLoan = () =>
+          this.conn.getRepository(Loan).update(
+            { id: loanId },
+            {
+              balance: calcTransaction(
+                existingData.loan.balance,
+                existingData.transaction,
+                reverseAction,
+              ),
+            },
+          )
+
+        process.push(updateLoan)
+      }
+
+      // ========================= Update transfer loan =========================================
+
+      const transferloanId = existingData?.loan?.id
+
+      if (transferloanId) {
+        const updateLoan = () =>
+          this.conn.getRepository(Loan).update(
+            { id: transferloanId },
+            {
+              balance: calcTransaction(
+                existingData.transfer_loan.balance,
+                existingData.transaction,
+                existingData.type as ExpenseProcess,
+              ),
+            },
+          )
+
+        process.push(updateLoan)
+      }
+
+      // ========================= Delete existing expense =========================================
+
+      const deleteExpense = () => this.repo.delete({ id })
+
+      process.push(deleteExpense)
+
+      // ==================================================================================
+
+      return Promise.all(process)
+    }, options)
   }
 }

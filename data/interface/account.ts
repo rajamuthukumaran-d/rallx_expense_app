@@ -6,7 +6,6 @@ export type AccountData = {
   balance?: number
   min_balance?: number
   exp_date?: Date
-  due_date?: Date
   description?: string
   include_in_bal?: boolean
 }

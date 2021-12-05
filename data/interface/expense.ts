@@ -3,33 +3,38 @@ import { DateRange, TransactionRange } from '../../utils/commonTypes'
 import { ExpenseType } from '../constants/expense'
 import { Account } from '../entities/account'
 import { Category } from '../entities/category'
+import { Expense } from '../entities/expense'
+import { Loan } from '../entities/loan'
 
-export type ExpenseFilter = {
-  name?: string
-  type?: ExpenseType
-  transaction?: TransactionRange
-  date?: DateRange
-  category?: Category
-  account?: Account
-  period?: moment.unitOfTime.StartOf
-}
+export type ExpenseProcess = ExpenseType.income | ExpenseType.expense
 
-export type TransferTo = {
-  accound: string | Account
+export type AccountAmt = {
+  account?: string | Account
+  loan?: string | Loan
   amount: number
+  rewardPercent: number
+  transfer_account?: string | Account
+  transfer_loan?: string | Loan
+  process: ExpenseProcess
+  doesnt_count?: boolean
 }
 
 export type Transaction = {
   name: string
-  type: ExpenseType
   category?: string | Category
-  account: string | Account
-  transaction: number
   date: Date
   description?: string
-  transferTo?: string | Account
-  cashback?: TransferTo[]
-  additionalAccounts?: TransferTo[]
+  accounts?: AccountAmt[]
+}
+
+export type UpdateTransaction = Omit<
+  Expense,
+  'transaction_account' | 'transaction_loan' | 'account' | 'loan'
+> & {
+  transaction_account: string | Account
+  account: string | Account
+  transaction_loan: string | Loan
+  loan: string | Loan
 }
 
 export type BalancePeriod = {
@@ -42,4 +47,14 @@ export type TransactionBalance = {
   income: number
   expense: number
   transfer: number
+}
+
+export type ExpenseFilter = {
+  name?: string
+  type?: ExpenseType
+  transaction?: TransactionRange
+  date?: DateRange
+  category?: Category
+  account?: Account
+  period?: moment.unitOfTime.StartOf
 }

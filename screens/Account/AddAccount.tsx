@@ -34,7 +34,6 @@ const AddAccount: React.FC<NativeStackScreenProps<any>> = ({
     balance: `${existingData?.balance ?? ''}`,
     min_balance: `${existingData?.min_balance ?? ''}`,
     exp_date: existingData?.exp_date || '',
-    due_date: existingData?.due_date || '',
     description: existingData?.description || '',
     include_in_bal: existingData?.include_in_bal ?? true,
   }

@@ -1,5 +1,6 @@
 import moment from 'moment'
 import { ExpenseType } from '../data/constants/expense'
+import { ExpenseProcess } from '../data/interface/expense'
 import { NumChar } from './commonTypes'
 
 export type CurrencyProps = (
@@ -55,7 +56,7 @@ export const nullify = (value: any): any => {
 export const calcTransaction = (
   balance: NumChar,
   transaction: NumChar,
-  type: ExpenseType,
+  type: ExpenseProcess,
 ) => {
   const calcBal = typeof balance === 'string' ? parseInt(balance) : balance
   const calcTrx =
@@ -65,4 +66,35 @@ export const calcTransaction = (
     return calcBal + calcTrx
   }
   return calcBal - calcTrx
+}
+
+// prettier-ignore
+export const updateExistingTransaction = (
+  balance: NumChar,
+  newTransaction: NumChar,
+  oldTransaction: NumChar,
+  type: ExpenseProcess,
+) => {
+  const calcBal = typeof balance === 'string' ? parseInt(balance) : balance
+  const newTran = typeof newTransaction === 'string' ? parseInt(newTransaction) : newTransaction
+  const oldTran = typeof oldTransaction === 'string' ? parseInt(oldTransaction) : oldTransaction
+
+  const transaction = newTran - oldTran
+
+  if (type === ExpenseType.income) {
+    return calcBal + transaction
+  }
+  return calcBal - transaction
+}
+
+export const genUUID = () => {
+  const timestamp = Math.floor(new Date().getTime() / 1000).toString(16)
+  return (
+    timestamp +
+    'xxxxxxxxxxxxxxxx'
+      .replace(/[x]/g, () => {
+        return Math.floor(Math.random() * 16).toString(16)
+      })
+      .toLowerCase()
+  )
 }

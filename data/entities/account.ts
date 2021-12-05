@@ -24,9 +24,6 @@ export class Account {
   exp_date!: Date
 
   @Column({ nullable: true })
-  due_date!: Date
-
-  @Column({ nullable: true })
   include_in_bal!: boolean
 
   @Column({ nullable: true })
