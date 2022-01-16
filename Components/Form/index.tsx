@@ -1,3 +1,4 @@
+import { get } from 'lodash'
 import React from 'react'
 import {
   Control,
@@ -8,6 +9,7 @@ import {
 import { TextField } from '../Input'
 import Checkbox, { CheckboxProps } from '../Input/Checkbox'
 import DatePicker, { DatePickerProps } from '../Input/DatePicker'
+import RadioGroup, { RadioGroupProps } from '../Input/RadioGroup'
 import { SelectProps, Select } from '../Input/Select'
 import TextArea, { TextAreaProps } from '../Input/TextArea'
 import { TextFieldProps } from '../Input/TextField'
@@ -48,7 +50,7 @@ export const FormTextField: React.FC<FormTextFieldProps> = ({
           onBlur={onBlur}
           value={value}
           onChangeText={(e: any) => onChange(e)}
-          error={errors?.[name]?.message}
+          error={get(errors, `${name}.message`)}
         />
       )}
     />
@@ -78,7 +80,7 @@ export const FormSelectField: React.FC<FormSelectFieldProps> = ({
           {...rest}
           selectedValue={value}
           onValueChange={(e: any) => onChange(e)}
-          error={errors?.[name]?.message}
+          error={get(errors, `${name}.message`)}
         />
       )}
     />
@@ -108,7 +110,7 @@ export const FormDatePicker: React.FC<FormDatePickerProps> = ({
           {...rest}
           value={value}
           onChange={(e: any) => onChange(e)}
-          error={errors?.[name]?.message}
+          error={get(errors, `${name}.message`)}
         />
       )}
     />
@@ -139,7 +141,7 @@ export const FormTextArea: React.FC<FormTextFieldProps> = ({
           onBlur={onBlur}
           value={value}
           onChangeText={(e: any) => onChange(e)}
-          error={errors?.[name]?.message}
+          error={get(errors, `${name}.message`)}
         />
       )}
     />
@@ -170,6 +172,37 @@ export const FormCheckbox: React.FC<FormCheckboxProps> = ({
           isChecked={value}
           onChange={isSelected => onChange(isSelected)}
           // error={errors?.[name]?.message}
+        />
+      )}
+    />
+  )
+}
+
+// -------------------- Radio group -------------------------------------
+
+export type FormRadioGroupProps = FormFieldCommonProps & RadioGroupProps
+
+export const FormRadioGroup: React.FC<FormRadioGroupProps> = ({
+  name,
+  control,
+  defaultValue,
+  rules = {},
+  errors,
+  ...rest
+}) => {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      defaultValue={defaultValue}
+      rules={{ required: rest.isRequired ? 'Required' : '', ...rules }}
+      render={({ field: { onChange, value } }) => (
+        <RadioGroup
+          name={name}
+          value={value}
+          onChange={onChange}
+          error={get(errors, `${name}.message`)}
+          {...rest}
         />
       )}
     />

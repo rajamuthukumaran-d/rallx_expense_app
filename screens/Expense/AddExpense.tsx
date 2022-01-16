@@ -11,14 +11,14 @@ import { Transaction } from '../../data/interface/expense'
 import { ConfirmationButton } from '../../components/Input/Button'
 import {
   FormDatePicker,
-  FormSelectField,
   FormTextArea,
   FormTextField,
 } from '../../components/Form'
-import { expenseType } from '../../data/constants/expense'
+import { ExpenseType } from '../../data/constants/expense'
 import { Account } from '../../data/entities/account'
 import useMountEffect from '../../hooks/useMountEffect'
 import { nullify } from '../../utils/commonFunctions'
+import AccountSelector from './component/AccountSelector'
 
 const AddExpense: React.FC<NativeStackScreenProps<any>> = ({
   navigation,
@@ -44,23 +44,29 @@ const AddExpense: React.FC<NativeStackScreenProps<any>> = ({
   }, [existingData])
 
   // ------------------ React hook form initaliztation -------------------
-  const initData = {
+  const initData: Transaction = {
     name: existingData?.name || '',
-    type: existingData?.type || 'expense',
     category: existingData?.category?.id || '',
-    account: existingData?.account?.id || '',
-    transaction: existingData?.transaction || '',
+    accounts: [
+      {
+        account: '',
+        amount: undefined,
+        process: ExpenseType.expense,
+      },
+    ],
     date: existingData?.date || new Date(),
     description: existingData?.description || '',
   }
+
+  const expenseForm = useForm({
+    defaultValues: initData,
+  })
 
   const {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm({
-    defaultValues: initData,
-  })
+  } = expenseForm
 
   const formProps = {
     control,
@@ -83,18 +89,12 @@ const AddExpense: React.FC<NativeStackScreenProps<any>> = ({
       .then(() => navigation.goBack())
   }
 
-  const updateExpense = (data: Transaction) => {
-    database.expenseRepo
-      .updateExpense(existingData.id, data, { setLoading })
-      .then(() => navigation.goBack())
-  }
-
   // -----------------------------------------------------------------------
 
   const onSubmit = (data: Transaction) => {
     const formattedData = nullify(data)
     if (isEdit) {
-      updateExpense(formattedData)
+      // updateExpense(formattedData)
     } else {
       addExpense(formattedData)
     }
@@ -105,6 +105,13 @@ const AddExpense: React.FC<NativeStackScreenProps<any>> = ({
   useMountEffect(() => {
     getAccounts()
   }, [])
+
+  // -----------------------------------------------------------------------
+
+  const loaders = {
+    isLoading,
+    isAccountLoading,
+  }
 
   return (
     <ModelContainer
@@ -128,33 +135,14 @@ const AddExpense: React.FC<NativeStackScreenProps<any>> = ({
     >
       <Box>
         <FormTextField name="name" label="Name" isRequired {...formProps} />
-
-        <FormSelectField
-          name="type"
-          label="Transaction Type"
-          isRequired
-          options={expenseType}
-          {...formProps}
-        />
-
-        <FormSelectField
-          name="account"
-          label="Account"
-          options={accountList}
-          {...formProps}
-          isDisabled={isLoading || isAccountLoading}
-          isRequired
-        />
-
-        <FormTextField
-          name="transaction"
-          label="Transaction"
-          keyboardType="numeric"
-          isRequired
-          {...formProps}
-        />
-
         <FormDatePicker isRequired name="date" label="Date" {...formProps} />
+
+        <AccountSelector
+          accountList={accountList}
+          expenseForm={expenseForm}
+          formProps={formProps}
+          loaders={loaders}
+        />
 
         <FormTextArea name="description" label="Description" {...formProps} />
       </Box>

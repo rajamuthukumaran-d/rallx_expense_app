@@ -12,7 +12,7 @@ export type AccountAmt = {
   account?: string | Account
   loan?: string | Loan
   amount: number
-  rewardPercent: number
+  rewardPercent?: number
   transfer_account?: string | Account
   transfer_loan?: string | Loan
   process: ExpenseProcess
@@ -20,6 +20,7 @@ export type AccountAmt = {
 }
 
 export type Transaction = {
+  id?: string
   name: string
   category?: string | Category
   date: Date

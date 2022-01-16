@@ -93,6 +93,8 @@ const Navigation: React.FC = (): React.ReactElement => {
                 bg="primary.200"
                 borderRadius={50}
                 padding={2}
+                height={16}
+                width={16}
               >
                 <MaterialIcons name="add" size={48} color={colors.textW} />
               </Box>

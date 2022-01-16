@@ -186,104 +186,97 @@ export class ExpenseController {
         this.conn,
         Category,
       )
-      const trancsaction_id = genUUID()
+      const transaction_id = genUUID()
 
-      const accTransactions = () =>
-        accounts?.forEach(async acc => {
-          // Retrieve transfer account
-          const transfer_account: Account = await insertTypeObject(
-            acc.transfer_account,
-            this.conn,
-            Account,
-          )
-          const transfer_loan: Loan = await insertTypeObject(
-            acc.transfer_loan,
+      const accTransactions = accounts?.map(async acc => {
+        // Retrieve transfer account
+        const transfer_account: Account = await insertTypeObject(
+          acc.transfer_account,
+          this.conn,
+          Account,
+        )
+        const transfer_loan: Loan = await insertTypeObject(
+          acc.transfer_loan,
+          this.conn,
+          Loan,
+        )
+
+        const doesnt_count =
+          acc?.doesnt_count ?? transfer_account
+            ? transfer_account.include_in_bal
+            : false
+
+        // Common Exp data for loan and account
+        const expData = {
+          user_id: this.userInfo.uid,
+          category: categoryObj,
+          type: acc.process,
+          transaction: acc.amount,
+          transfer_account,
+          transfer_loan,
+          doesnt_count,
+          transaction_id,
+          ...rest,
+        }
+
+        // ========================= Update if loan =========================================
+        if (acc.loan) {
+          const loanObj: Loan = await insertTypeObject(
+            acc.loan,
             this.conn,
             Loan,
           )
 
-          const doesnt_count =
-            acc?.doesnt_count ?? transfer_account
-              ? transfer_account.include_in_bal
-              : false
-
-          // Common Exp data for loan and account
-          const expData = {
-            user_id: this.userInfo.uid,
-            category: categoryObj,
-            type: acc.process,
-            transaction: acc.amount,
-            transfer_account,
-            transfer_loan,
-            doesnt_count,
-            trancsaction_id,
-            ...rest,
-          }
-
-          // ========================= Update if loan =========================================
-          if (acc.loan) {
-            const loanObj: Loan = await insertTypeObject(
-              acc.loan,
-              this.conn,
-              Loan,
-            )
-
-            const expense = this.repo.create({
-              ...expData,
-              loan: loanObj,
-            })
-
-            const addExpense = () => this.repo.save(expense)
-
-            const updateLoan = () =>
-              this.conn.getRepository(Loan).update(
-                { id: loanObj.id },
-                {
-                  balance: calcTransaction(
-                    loanObj.balance,
-                    acc.amount,
-                    acc.process,
-                  ),
-                },
-              )
-
-            return Promise.all([addExpense(), updateLoan()])
-          }
-
-          // ========================= Update if account =========================================
-          const accObj: Account = await insertTypeObject(
-            acc.account,
-            this.conn,
-            Account,
-          )
-
           const expense = this.repo.create({
             ...expData,
-            account: accObj,
+            loan: loanObj,
           })
 
           const addExpense = () => this.repo.save(expense)
 
-          const updateAccount = () =>
-            this.conn.getRepository(Account).update(
-              { id: accObj.id },
+          const updateLoan = () =>
+            this.conn.getRepository(Loan).update(
+              { id: loanObj.id },
               {
                 balance: calcTransaction(
-                  accObj.balance,
+                  loanObj.balance,
                   acc.amount,
                   acc.process,
                 ),
               },
             )
 
-          return Promise.all([addExpense(), updateAccount()])
+          return Promise.all([addExpense(), updateLoan()])
+        }
+
+        // ========================= Update if account =========================================
+        const accObj: Account = await insertTypeObject(
+          acc.account,
+          this.conn,
+          Account,
+        )
+
+        const expense = this.repo.create({
+          ...expData,
+          account: accObj,
         })
+
+        const addExpense = () => this.repo.save(expense)
+
+        const updateAccount = () =>
+          this.conn.getRepository(Account).update(
+            { id: accObj.id },
+            {
+              balance: calcTransaction(accObj.balance, acc.amount, acc.process),
+            },
+          )
+
+        return Promise.all([addExpense(), updateAccount()])
+      })
 
       // ====================================================================================
 
-      const process = accTransactions ? [accTransactions] : []
-
-      return Promise.all(process)
+      return Promise.all(accTransactions)
     }, options)
   }
 

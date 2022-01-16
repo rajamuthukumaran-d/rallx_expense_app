@@ -1,5 +1,6 @@
 import 'reflect-metadata'
 import 'intl'
+import 'intl/locale-data/jsonp/en'
 import React from 'react'
 import firebase from 'firebase'
 import { NavigationContainer } from '@react-navigation/native'
