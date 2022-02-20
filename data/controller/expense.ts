@@ -106,6 +106,7 @@ export class ExpenseController {
           ...repoFilter,
           ...(otherFilters || {}),
         },
+        relations: ['account', 'loan'],
       }),
     )
   }
@@ -211,7 +212,8 @@ export class ExpenseController {
           user_id: this.userInfo.uid,
           category: categoryObj,
           type: acc.process,
-          transaction: acc.amount,
+          transaction:
+            typeof acc.amount === 'number' ? acc.amount : parseInt(acc.amount),
           transfer_account,
           transfer_loan,
           doesnt_count,
@@ -493,6 +495,10 @@ export class ExpenseController {
         transfer_account,
         loan,
         transfer_loan,
+        transaction:
+          typeof data.transaction === 'number'
+            ? data.transaction
+            : parseInt(data.transaction),
       }
 
       const updateNewChanges = () => this.repo.update({ id: data.id }, updates)
@@ -507,11 +513,11 @@ export class ExpenseController {
 
   // &&&&&&&&&&&&&&&&&&&&&&&&&& Delete Expense &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 
-  deleteExpense = (id: string, options: Options) => {
+  deleteExpense = (target: string | Expense, options: Options) => {
     return genPromise(async () => {
       // -------------------- Retrieve other DB data ---------------------------------
       const existingData: Expense = await insertTypeObject(
-        id,
+        target,
         this.conn,
         Expense,
       )
@@ -604,13 +610,13 @@ export class ExpenseController {
 
       // ========================= Delete existing expense =========================================
 
-      const deleteExpense = () => this.repo.delete({ id })
+      const deleteExpense = () => this.repo.delete({ id: existingData.id })
 
       process.push(deleteExpense)
 
       // ==================================================================================
 
-      return Promise.all(process)
+      return Promise.all(process.map(p => p()))
     }, options)
   }
 }

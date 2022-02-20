@@ -12,6 +12,7 @@ import { BalancePeriod, TransactionBalance } from '../../data/interface/expense'
 import useMountEffect from '../../hooks/useMountEffect'
 import { layout } from '../../mixins'
 import { currency } from '../../utils/commonFunctions'
+import { MomentDate } from '../../utils/commonTypes'
 import ExpenseCard from './component/ExpenseCard'
 
 export type TransactionObj = {
@@ -21,6 +22,8 @@ export type TransactionObj = {
 const Expense: React.FC = (): React.ReactElement => {
   const database = useDatabase()
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [currentDate, setCurrentDate] = useState<MomentDate>(moment())
   const [transactions, setTransactions] = useState<TransactionObj>({})
   const [balance, setBalance] = useState<TransactionBalance>({
     income: 0,
@@ -36,17 +39,49 @@ const Expense: React.FC = (): React.ReactElement => {
   // -------------------- Database ops -------------------------------------
 
   const getExpense = () => {
-    database.expenseRepo.getExpense({ setLoading }).then(res => {
-      const formatted = groupBy(res, value => {
-        return moment(value.date).format('DD MMM YYYY')
+    database.expenseRepo
+      .getExpense({ setLoading, filter: { period: 'year' } })
+      .then(res => {
+        const formatted = groupBy(res, value => {
+          return moment(value.date).format('DD MMM YYYY')
+        })
+
+        // const transactionGrouped = Object.keys(formatted).reduce((acc, key) => {
+        //   const newValue = groupBy(get(formatted, key), 'transaction_id')
+        //   // update(formatted, key, value => {
+        //   //   const amount = value?.reduce((acc, trx) => {
+        //   //     return trx.type === ExpenseType.income
+        //   //       ? acc + trx.transaction
+        //   //       : acc - trx.transaction
+        //   //   }, 0)
+
+        //   //   return {
+        //   //     name: value?.[0]?.name,
+        //   //     date: value?.[0]?.date,
+        //   //     category: value?.[0]?.category,
+        //   //     description: value?.[0]?.description,
+        //   //     amount,
+        //   //     transactions: value,
+        //   //   }
+        //   // })
+
+        //   return {
+        //     ...acc,
+        //     [key]: newValue,
+        //   }
+        // }, {})
+
+        setTransactions(formatted)
       })
-      setTransactions(formatted)
-    })
   }
 
   const getBalance = async (filter?: BalancePeriod) => {
     const res = await database.expenseRepo.getBalance(filter)
-    setBalance(res)
+    setBalance({
+      income: res.income || 0,
+      expense: res.expense || 0,
+      transfer: res.transfer || 0,
+    })
   }
 
   // ------------------------- Events -------------------------------------
@@ -58,7 +93,8 @@ const Expense: React.FC = (): React.ReactElement => {
 
   return (
     <ScreenContainer>
-      <Heading label={moment().format('MMMM YY')} />
+      <Heading label={moment(currentDate).format('MMMM YY')} />
+      {/* <MonthPicker value={currentDate} onChange={setCurrentDate} /> */}
       <Box>
         <Box style={layout.lrPartition} my={3}>
           <Text color="green.500">{currency(balance.income)}</Text>

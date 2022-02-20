@@ -11,7 +11,7 @@ export type ExpenseProcess = ExpenseType.income | ExpenseType.expense
 export type AccountAmt = {
   account?: string | Account
   loan?: string | Loan
-  amount: number
+  amount: number | string
   rewardPercent?: number
   transfer_account?: string | Account
   transfer_loan?: string | Loan
@@ -30,12 +30,13 @@ export type Transaction = {
 
 export type UpdateTransaction = Omit<
   Expense,
-  'transaction_account' | 'transaction_loan' | 'account' | 'loan'
+  'transfer_account' | 'transfer_loan' | 'account' | 'loan' | 'transaction'
 > & {
-  transaction_account: string | Account
+  transfer_account: string | Account
   account: string | Account
-  transaction_loan: string | Loan
+  transfer_loan: string | Loan
   loan: string | Loan
+  transaction: string | number
 }
 
 export type BalancePeriod = {

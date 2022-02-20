@@ -8,7 +8,7 @@ const AccountInput: React.FC<AccountInputProps> = ({ name, ...rest }) => {
   const { accountId, amount } = useMemo(() => {
     return {
       accountId: `${name}.accountId`,
-      amount: `${name}.amount`
+      amount: `${name}.amount`,
     }
   }, [name])
 

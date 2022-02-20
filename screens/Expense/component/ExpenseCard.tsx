@@ -46,7 +46,7 @@ const ExpenseCard: React.FC<ExpenseCardProps> = ({ data, date }) => {
   // -----------------------------------------------------------------------
 
   const openAddExpense = (entry?: Expense) => {
-    navigation.navigate(routes.expense.add, {
+    navigation.navigate(`${routes.expense[entry ? 'edit' : 'add']}`, {
       data: entry
         ? {
             ...entry,

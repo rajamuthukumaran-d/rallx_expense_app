@@ -9,6 +9,7 @@ export const routes = {
   expense: {
     default: 'expense',
     add: 'expense_add',
+    edit: 'expense_edit',
   },
 
   account: {

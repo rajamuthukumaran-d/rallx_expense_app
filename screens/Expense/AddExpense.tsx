@@ -8,7 +8,6 @@ import { ModelContainer } from '../../components/Layouts'
 import { useDatabase } from '../../data'
 import { Expense } from '../../data/entities/expense'
 import { Transaction } from '../../data/interface/expense'
-import { ConfirmationButton } from '../../components/Input/Button'
 import {
   FormDatePicker,
   FormTextArea,
@@ -115,18 +114,9 @@ const AddExpense: React.FC<NativeStackScreenProps<any>> = ({
 
   return (
     <ModelContainer
-      label={isEdit ? 'Edit Expense' : 'Add Expense'}
+      label="Add Expense"
       action={
         <Box>
-          {isEdit && (
-            <ConfirmationButton
-              bg="red.500"
-              mb={5}
-              label="Delete"
-              disabled={isLoading}
-              //   onApply={deleteAccount}
-            />
-          )}
           <Button onPress={handleSubmit(onSubmit)} isDisabled={isLoading}>
             Save
           </Button>

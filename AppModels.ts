@@ -1,6 +1,7 @@
 import { routes } from './config/routes'
 import AddAccount from './screens/Account/AddAccount'
 import AddExpense from './screens/Expense/AddExpense'
+import UpdateExpense from './screens/Expense/UpdateExpense'
 import { RouteEntry } from './utils/commonTypes'
 
 export const modelRouteMap: RouteEntry[] = [
@@ -11,5 +12,9 @@ export const modelRouteMap: RouteEntry[] = [
   {
     name: routes.expense.add,
     component: AddExpense,
+  },
+  {
+    name: routes.expense.edit,
+    component: UpdateExpense,
   },
 ]

@@ -29,7 +29,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   const [showPicker, setShowPicker] = useState(false)
 
   const handleChange = (e: any, date: Date) => {
-    if (onChange) onChange(date)
+    if (onChange && date) onChange(date)
     setShowPicker(false)
   }
 

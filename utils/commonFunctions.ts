@@ -5,16 +5,30 @@ import { NumChar } from './commonTypes'
 
 export type CurrencyProps = (
   cur: number | string,
-  curType?: 'INR' | 'USD' | string,
+  config?: {
+    type?: 'INR' | 'USD' | string
+    zeroOnNull?: boolean
+  },
 ) => string | null
-export const currency: CurrencyProps = (cur, curType = 'INR') => {
+export const currency: CurrencyProps = (cur, config) => {
+  const { type = 'INR', zeroOnNull = true } = config || {}
+  const curType = type !== 'INR' ? 'en-US' : 'en-IN'
+
   if (cur || cur === 0) {
     const curConv = typeof cur === 'string' ? parseInt(cur) : cur
-    return Intl.NumberFormat(curType !== 'INR' ? 'en-US' : 'en-IN', {
+    return Intl.NumberFormat(curType, {
       style: 'currency',
-      currency: curType,
+      currency: type,
     }).format(curConv)
   }
+
+  if (zeroOnNull) {
+    return Intl.NumberFormat(curType, {
+      style: 'currency',
+      currency: type,
+    }).format(0)
+  }
+
   return null
 }
 

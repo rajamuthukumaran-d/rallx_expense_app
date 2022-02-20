@@ -89,7 +89,8 @@ const AccountSelector: React.FC<AccountSectionProps> = ({
 
           return (
             <Box
-              key={field.id}
+              // eslint-disable-next-line react/no-array-index-key
+              key={index}
               borderRadius={25}
               my={4}
               px={4}
