@@ -5,6 +5,7 @@ import React from 'react'
 import firebase from 'firebase'
 import { NavigationContainer } from '@react-navigation/native'
 import { StatusBar } from 'expo-status-bar'
+import { SSRProvider } from '@react-aria/ssr'
 
 import ThemeProvider from './components/ThemeProvider'
 import { useMontserrat, usePoppins } from './hooks/fonts'
@@ -33,21 +34,23 @@ const App: React.FC<any> = () => {
   }
 
   return (
-    <ThemeProvider>
-      {/* eslint-disable-next-line react/style-prop-object */}
-      <StatusBar style="inverted" backgroundColor="#000" />
-      <SafeView>
-        <Authendication>
-          <DataProvider>
-            <GlobalValue>
-              <NavigationContainer>
-                <AppNavigator />
-              </NavigationContainer>
-            </GlobalValue>
-          </DataProvider>
-        </Authendication>
-      </SafeView>
-    </ThemeProvider>
+    <SSRProvider>
+      <ThemeProvider>
+        {/* eslint-disable-next-line react/style-prop-object */}
+        <StatusBar style="inverted" backgroundColor="#000" />
+        <SafeView>
+          <Authendication>
+            <DataProvider>
+              <GlobalValue>
+                <NavigationContainer>
+                  <AppNavigator />
+                </NavigationContainer>
+              </GlobalValue>
+            </DataProvider>
+          </Authendication>
+        </SafeView>
+      </ThemeProvider>
+    </SSRProvider>
   )
 }
 

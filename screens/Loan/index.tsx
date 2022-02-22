@@ -71,7 +71,11 @@ const Loan: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
                 </Text>
                 <Box>
                   {loanList?.credit_card?.map(cc => (
-                    <CreditCard data={cc} onPress={data => openAddLoan(data)} />
+                    <CreditCard
+                      key={cc.id}
+                      data={cc}
+                      onPress={data => openAddLoan(data)}
+                    />
                   ))}
                 </Box>
               </Box>
@@ -85,6 +89,7 @@ const Loan: React.FC<NativeStackScreenProps<any>> = ({ navigation }) => {
                   <Box>
                     {loanList?.[loanKeys].map(loan => (
                       <LoanCard
+                        key={loan.id}
                         data={loan}
                         onPress={data => openAddLoan(data)}
                       />

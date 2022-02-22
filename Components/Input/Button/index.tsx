@@ -96,10 +96,10 @@ export const ConfirmationButton: React.FC<ConfirmationButtonProps> = ({
         <Popover.Footer justifyContent="center">
           <Button.Group justifyContent="space-between">
             <CustomButton mx={5} onPress={handleSelection}>
-              <MaterialIcons name="close" size={30} color={colors.negative} />
+              <MaterialIcons name="close" size={30} color="red" />
             </CustomButton>
             <CustomButton mx={5} onPress={e => handleSelection(e, true)}>
-              <MaterialIcons name="done" size={30} color={colors.positive} />
+              <MaterialIcons name="done" size={30} color="green" />
             </CustomButton>
           </Button.Group>
         </Popover.Footer>

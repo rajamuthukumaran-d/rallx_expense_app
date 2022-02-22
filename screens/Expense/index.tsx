@@ -3,8 +3,8 @@ import moment from 'moment'
 import { Box } from 'native-base'
 import React, { useMemo, useState } from 'react'
 import { ListRenderItemInfo, VirtualizedList } from 'react-native'
-import Heading from '../../components/Heading'
 import { Text } from '../../components/Input'
+import MonthPicker from '../../components/Input/MonthPicker'
 import { ScreenContainer } from '../../components/Layouts'
 import { useDatabase } from '../../data'
 import { Expense as IExpense } from '../../data/entities/expense'
@@ -40,7 +40,15 @@ const Expense: React.FC = (): React.ReactElement => {
 
   const getExpense = () => {
     database.expenseRepo
-      .getExpense({ setLoading, filter: { period: 'year' } })
+      .getExpense({
+        setLoading,
+        filter: {
+          date: {
+            startDate: moment(currentDate).startOf('M').toDate(),
+            endDate: moment(currentDate).endOf('M').toDate(),
+          },
+        },
+      })
       .then(res => {
         const formatted = groupBy(res, value => {
           return moment(value.date).format('DD MMM YYYY')
@@ -89,12 +97,12 @@ const Expense: React.FC = (): React.ReactElement => {
   useMountEffect(() => {
     getExpense()
     getBalance()
-  }, [])
+  }, [currentDate])
 
   return (
     <ScreenContainer>
-      <Heading label={moment(currentDate).format('MMMM YY')} />
-      {/* <MonthPicker value={currentDate} onChange={setCurrentDate} /> */}
+      {/* <Heading label={moment(currentDate).format('MMMM YY')} /> */}
+      <MonthPicker value={currentDate} onChange={setCurrentDate} />
       <Box>
         <Box style={layout.lrPartition} my={3}>
           <Text color="green.500">{currency(balance.income)}</Text>
