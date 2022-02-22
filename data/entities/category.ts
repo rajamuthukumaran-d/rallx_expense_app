@@ -19,7 +19,7 @@ export class Category {
 
   @ManyToOne(() => Category, { nullable: true })
   @JoinColumn()
-  parent_category: Category
+  parent_category!: Category
 
   @Column({ nullable: true })
   description!: string

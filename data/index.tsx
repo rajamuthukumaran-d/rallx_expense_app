@@ -4,6 +4,7 @@ import { AuthObject, useAuth } from '../components/Authendication'
 import SplashScreen from '../screens/SplashScreen'
 import { logError } from '../utils/commonFunctions'
 import { AccountController } from './controller/account'
+import { CategoryController } from './controller/category'
 import { ExpenseController } from './controller/expense'
 import { LoanController } from './controller/loan'
 import { Account } from './entities/account'
@@ -15,6 +16,7 @@ export type DataConn = {
   accountRepo: AccountController
   expenseRepo: ExpenseController
   loanRepo: LoanController
+  categoryRepo: CategoryController
   conn: Connection | null
 }
 
@@ -62,7 +64,7 @@ const DataProvider: React.FC = ({ children }): React.ReactElement => {
       connect()
     }
 
-    return () => conn && conn.close()
+    return () => conn && (conn.close() as any)
   }, [conn, connect])
 
   if (!conn) {
@@ -75,6 +77,7 @@ const DataProvider: React.FC = ({ children }): React.ReactElement => {
         accountRepo: new AccountController(repoData),
         expenseRepo: new ExpenseController(repoData),
         loanRepo: new LoanController(repoData),
+        categoryRepo: new CategoryController(repoData),
         conn,
       }}
     >

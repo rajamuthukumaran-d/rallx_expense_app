@@ -1,5 +1,5 @@
 import React from 'react'
-import { Box, IBoxProps, ScrollView } from 'native-base'
+import { Box, IBoxProps, IconButton, ScrollView } from 'native-base'
 import { MaterialIcons } from '@expo/vector-icons'
 import { useNavigation } from '@react-navigation/native'
 import { OnPressCallback } from '../../utils/commonTypes'
@@ -69,6 +69,72 @@ export const ModelContainer: React.FC<ModelContainerProps> = ({
           <CustomButton onPress={onClose || handleClose}>
             <MaterialIcons name="close" size={32} color={colors.textW} />
           </CustomButton>
+        </Box>
+      </Box>
+      <Box
+        flex={1}
+        px={withoutPadding ? 0 : 5}
+        pb={withoutPadding ? 0 : 5}
+        justifyContent={hasPartiton || !!action ? 'space-between' : undefined}
+        {...rest}
+      >
+        {action ? (
+          <>
+            <ScrollView>
+              <Box>{children}</Box>
+            </ScrollView>
+            <Box pt={5} {...actionProps}>
+              {action}
+            </Box>
+          </>
+        ) : (
+          children
+        )}
+      </Box>
+    </ScreenContainer>
+  )
+}
+
+// -----------------------------------------------------------------------
+
+export type ScreenModelContainerProps = Omit<ModelContainerProps, 'onClose'> & {
+  onBack?: OnPressCallback
+}
+
+export const ScreenModelContainer: React.FC<ScreenModelContainerProps> = ({
+  children,
+  onBack,
+  withoutPadding,
+  hasPartiton,
+  action,
+  actionProps,
+  label,
+  ...rest
+}) => {
+  const navigatior = useNavigation()
+
+  const handleClose = () => {
+    navigatior.goBack()
+  }
+
+  return (
+    <ScreenContainer withoutPadding>
+      <Box pr={3} pl={5} py={3} style={layout.lrPartition} mb={label ? 2 : 0}>
+        <Box style={layout.asideRow}>
+          <Box ml="-3" mt="0.5">
+            <IconButton
+              variant="ghost"
+              _icon={{
+                as: MaterialIcons,
+                name: 'arrow-back',
+                color: 'white.100',
+                size: 6,
+              }}
+              borderRadius={1000}
+              onPress={onBack || handleClose}
+            />
+          </Box>
+          <Heading label={label} fontSize="2xl" ml="2" />
         </Box>
       </Box>
       <Box

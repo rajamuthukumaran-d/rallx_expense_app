@@ -24,5 +24,6 @@ export const routes = {
 
   settings: {
     default: 'settings',
+    categories: 'settings_category',
   },
 }

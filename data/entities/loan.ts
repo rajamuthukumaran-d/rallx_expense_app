@@ -43,7 +43,7 @@ export class Loan {
   opened_date: Date
 
   @Column({ nullable: true })
-  due_date!: Date
+  due_date!: number
 
   @Column({ nullable: true })
   exp_date!: Date

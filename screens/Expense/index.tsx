@@ -8,7 +8,7 @@ import MonthPicker from '../../components/Input/MonthPicker'
 import { ScreenContainer } from '../../components/Layouts'
 import { useDatabase } from '../../data'
 import { Expense as IExpense } from '../../data/entities/expense'
-import { BalancePeriod, TransactionBalance } from '../../data/interface/expense'
+import { TransactionBalance } from '../../data/interface/expense'
 import useMountEffect from '../../hooks/useMountEffect'
 import { layout } from '../../mixins'
 import { currency } from '../../utils/commonFunctions'
@@ -83,8 +83,13 @@ const Expense: React.FC = (): React.ReactElement => {
       })
   }
 
-  const getBalance = async (filter?: BalancePeriod) => {
-    const res = await database.expenseRepo.getBalance(filter)
+  const getBalance = async () => {
+    const res = await database.expenseRepo.getBalance({
+      date: {
+        startDate: moment(currentDate).startOf('M').toDate(),
+        endDate: moment(currentDate).endOf('M').toDate(),
+      },
+    })
     setBalance({
       income: res.income || 0,
       expense: res.expense || 0,

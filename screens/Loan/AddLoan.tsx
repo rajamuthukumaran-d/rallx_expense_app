@@ -15,12 +15,15 @@ import { nullify } from '../../utils/commonFunctions'
 import { loanType, LoanTypes } from '../../data/constants/loan'
 import { LoanData } from '../../data/interface/loan'
 import { Loan } from '../../data/entities/loan'
+import { ConfirmationButton } from '../../components/Input/Button'
+import useBalanceAction from '../../GlobalValue/Actions/useBalanceAction'
 
 const AddLoan: React.FC<NativeStackScreenProps<any>> = ({
   navigation,
   route,
 }): React.ReactElement => {
   const database = useDatabase()
+  const { reload } = useBalanceAction()
 
   const [accountList, setAccountList] = useState<
     { name: string; id: string }[]
@@ -79,13 +82,30 @@ const AddLoan: React.FC<NativeStackScreenProps<any>> = ({
   }
 
   const addLoan = (data: LoanData) => {
-    database.loanRepo.addLoan(data).then(() => navigation.goBack())
+    database.loanRepo.addLoan(data).then(() => {
+      reload()
+      navigation.goBack()
+    })
   }
 
   const updateLoan = (data: LoanData) => {
     database.loanRepo
       .updateLoan(existingData.id, data, { setLoading })
-      .then(() => navigation.goBack())
+      .then(() => {
+        reload()
+        navigation.goBack()
+      })
+  }
+
+  const deleteAccount = () => {
+    if (existingData) {
+      database.loanRepo
+        .removeLoan(existingData?.id, { setLoading })
+        .then(() => {
+          reload()
+          navigation.goBack()
+        })
+    }
   }
 
   // ------------------------- Events -------------------------------------
@@ -106,11 +126,24 @@ const AddLoan: React.FC<NativeStackScreenProps<any>> = ({
     }
   }
 
+  const errMsg = {
+    dueDate: 'Invalid due date, the date should be between 1 and 28',
+  }
+
   return (
     <ModelContainer
       label={`${existingData ? 'Edit' : 'Add'} Loan`}
       action={
         <Box>
+          {!!existingData && (
+            <ConfirmationButton
+              bg="red.500"
+              mb={5}
+              label="Delete"
+              disabled={isLoading}
+              onApply={deleteAccount}
+            />
+          )}
           <Button disabled={isLoading} onPress={handleSubmit(onSubmit)}>
             Save
           </Button>
@@ -167,8 +200,23 @@ const AddLoan: React.FC<NativeStackScreenProps<any>> = ({
         keyboardType="numeric"
         {...formProps}
       />
+      <FormTextField
+        name="due_date"
+        label="Due date"
+        keyboardType="numeric"
+        rules={{
+          min: {
+            value: 1,
+            message: errMsg.dueDate,
+          },
+          max: {
+            value: 28,
+            message: errMsg.dueDate,
+          },
+        }}
+        {...formProps}
+      />
 
-      <FormDatePicker name="due_date" label="Due Date" {...formProps} />
       <FormDatePicker name="opened_date" label="Opened Date" {...formProps} />
       <FormDatePicker name="exp_date" label="Expiry Date" {...formProps} />
 

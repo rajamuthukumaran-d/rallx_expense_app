@@ -13,7 +13,7 @@ export type LoanData = {
   payment?: NumChar
   opened_date?: Date
   exp_date?: Date
-  due_date?: Date
+  due_date?: number
   interest?: NumChar
   fees?: NumChar
   default_reward_point?: NumChar

@@ -18,11 +18,7 @@ const LoanCard: React.FC<LoanCardProps> = ({ data, onPress }) => {
       <Box bg="primary.800" borderRadius={15} p={5} my={2}>
         {!!accountName && (
           <Box mb={2}>
-            <Text
-              color="primary.200"
-              fontFamily={fonts.Montserrat700}
-              fontSize="xl"
-            >
+            <Text color="primary.200" fontFamily={fonts.Montserrat700}>
               {accountName}
             </Text>
           </Box>

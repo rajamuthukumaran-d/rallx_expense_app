@@ -106,7 +106,7 @@ export class ExpenseController {
           ...repoFilter,
           ...(otherFilters || {}),
         },
-        relations: ['account', 'loan'],
+        relations: ['account', 'loan', 'category'],
       }),
     )
   }

@@ -36,7 +36,7 @@ const ExpenseCard: React.FC<ExpenseCardProps> = ({ data, date }) => {
   }, [data])
 
   const formattedExp: TransactionObj = useMemo(() => {
-    return groupBy(data, value => value.category || 'Other')
+    return groupBy(data, value => value?.category?.name || 'Other')
   }, [data])
 
   const categories = useMemo(() => {
