@@ -29,6 +29,21 @@ export class AccountController {
     return genPromise(() => this.repo.findOne({ id }), options)
   }
 
+  getTotalAmount = async (showAllBal?: boolean): Promise<number> => {
+    const { sum } = await this.repo
+      .createQueryBuilder('acc')
+      .select('SUM(acc.balance)', 'sum')
+      .where(
+        `acc.user_id = :uid${!showAllBal ? ` AND acc.include_in_bal = 1` : ''}`,
+        {
+          uid: this.userInfo.uid,
+        },
+      )
+      .getRawOne()
+
+    return sum
+  }
+
   addAccount = (data: AccountData, options?: Options): Promise<any> => {
     return genPromise(() => {
       const newAccount = this.repo.create({

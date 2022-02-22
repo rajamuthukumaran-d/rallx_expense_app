@@ -14,6 +14,7 @@ import {
 } from '../../components/Form'
 import { ModelContainer } from '../../components/Layouts'
 import { nullify } from '../../utils/commonFunctions'
+import useBalanceAction from '../../GlobalValue/Actions/useBalanceAction'
 import { ConfirmationButton } from '../../components/Input/Button'
 
 const AddAccount: React.FC<NativeStackScreenProps<any>> = ({
@@ -21,6 +22,8 @@ const AddAccount: React.FC<NativeStackScreenProps<any>> = ({
   route,
 }): React.ReactElement => {
   const database = useDatabase()
+  const { reload } = useBalanceAction()
+
   const [isLoading, setLoading] = useState(false)
 
   const existingData = useMemo(() => {
@@ -51,20 +54,29 @@ const AddAccount: React.FC<NativeStackScreenProps<any>> = ({
   // -------------------- Database ops -------------------------------------
 
   const addAccount = (data: AccountData) => {
-    database.accountRepo.addAccount(data).then(() => navigation.goBack())
+    database.accountRepo.addAccount(data).then(() => {
+      reload()
+      navigation.goBack()
+    })
   }
 
   const updateAccount = (data: AccountData) => {
     database.accountRepo
       .updateAccount(existingData.id, data, { setLoading })
-      .then(() => navigation.goBack())
+      .then(() => {
+        reload()
+        navigation.goBack()
+      })
   }
 
   const deleteAccount = () => {
     if (existingData) {
       database.accountRepo
         .removeAccount(existingData?.id, { setLoading })
-        .then(() => navigation.goBack())
+        .then(() => {
+          reload()
+          navigation.goBack()
+        })
     }
   }
 

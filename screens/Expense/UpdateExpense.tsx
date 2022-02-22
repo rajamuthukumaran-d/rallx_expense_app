@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { Box, Button } from 'native-base'
+import { Box, Button, Switch } from 'native-base'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { useForm } from 'react-hook-form'
 import { ModelContainer } from '../../components/Layouts'
@@ -17,22 +17,28 @@ import {
 } from '../../components/Form'
 import { processOptions } from './component/AccountSelector'
 import useMountEffect from '../../hooks/useMountEffect'
+import { Loan } from '../../data/entities/loan'
+import { layout } from '../../mixins'
+import useBalanceAction from '../../GlobalValue/Actions/useBalanceAction'
 
 const UpdateExpense: React.FC<NativeStackScreenProps<any>> = ({
   navigation,
   route,
 }) => {
   const database = useDatabase()
+  const { reload } = useBalanceAction()
+  const existingData: Expense = useMemo(() => {
+    return route.params?.data
+  }, [route.params])
 
   const [accountList, setAccountList] = useState<Account[]>([])
+  const [loanList, setLoanList] = useState<Loan[]>([])
+  const [isLoan, setLoan] = useState(!!existingData.loan)
 
   // Loaders
   const [isLoading, setLoading] = useState(false)
   const [isAccountLoading, setAccountLoading] = useState(false)
-
-  const existingData: Expense = useMemo(() => {
-    return route.params?.data
-  }, [route.params])
+  const [isLoanLoading, setLoanLoading] = useState(false)
 
   // ------------------ React hook form initaliztation -------------------
 
@@ -48,15 +54,14 @@ const UpdateExpense: React.FC<NativeStackScreenProps<any>> = ({
     transaction: `${existingData?.transaction || ''}`,
   }
 
-  const expenseForm = useForm({
-    defaultValues: initData,
-  })
-
   const {
     control,
     handleSubmit,
+    setValue,
     formState: { errors },
-  } = expenseForm
+  } = useForm<any>({
+    defaultValues: initData,
+  })
 
   const formProps = {
     control,
@@ -73,23 +78,48 @@ const UpdateExpense: React.FC<NativeStackScreenProps<any>> = ({
       .then(res => setAccountList(res))
   }
 
+  const getLoan = () => {
+    database.loanRepo
+      .getAllLoans({
+        setLoading: setLoanLoading,
+        canUseToPay: true,
+      })
+      .then(res => setLoanList(res))
+  }
+
   const deleteTransaction = () => {
     database.expenseRepo
       .deleteExpense(existingData, { setLoading })
-      .then(() => navigation.goBack())
+      .then(() => {
+        reload()
+        navigation.goBack()
+      })
   }
 
   const updateTransaction = (data: UpdateTransaction) => {
-    database.expenseRepo.updateExpense(data, { setLoading })
+    database.expenseRepo.updateExpense(data, { setLoading }).then(() => {
+      reload()
+      navigation.goBack()
+    })
   }
 
   // ------------------------- Events -------------------------------------
 
   useMountEffect(() => {
     getAccounts()
+    getLoan()
   }, [])
 
   // -----------------------------------------------------------------------
+
+  const toggleLoan = () => {
+    if (isLoan) {
+      setValue(`loan`, '')
+    } else {
+      setValue(`account`, '')
+    }
+    setLoan(prev => !prev)
+  }
 
   return (
     <ModelContainer
@@ -116,14 +146,25 @@ const UpdateExpense: React.FC<NativeStackScreenProps<any>> = ({
         <FormTextField name="name" label="Name" isRequired {...formProps} />
         <FormDatePicker isRequired name="date" label="Date" {...formProps} />
 
-        <FormSelectField
-          name="account"
-          label="Account"
-          options={accountList}
-          {...formProps}
-          isDisabled={isLoading || isAccountLoading}
-          isRequired
-        />
+        {!isLoan ? (
+          <FormSelectField
+            name="account"
+            label="Account"
+            options={accountList}
+            {...formProps}
+            isDisabled={isLoading || isAccountLoading}
+            isRequired
+          />
+        ) : (
+          <FormSelectField
+            name="loan"
+            label="Loan"
+            options={loanList}
+            {...formProps}
+            isDisabled={isLoading || isLoanLoading}
+            isRequired
+          />
+        )}
 
         <FormTextField
           name="transaction"
@@ -133,13 +174,20 @@ const UpdateExpense: React.FC<NativeStackScreenProps<any>> = ({
           {...formProps}
         />
 
-        <FormRadioGroup
-          name="type"
-          options={processOptions}
-          flexDirection="row"
-          isRequired
-          {...formProps}
-        />
+        <Box style={layout.lrPartition}>
+          <FormRadioGroup
+            name="type"
+            options={processOptions}
+            flexDirection="row"
+            isRequired
+            {...formProps}
+          />
+
+          <Box mt="-5" style={layout.asideRow}>
+            <Switch isChecked={isLoan} onChange={toggleLoan} />
+            Loan
+          </Box>
+        </Box>
 
         <FormTextArea name="description" label="Description" {...formProps} />
       </Box>

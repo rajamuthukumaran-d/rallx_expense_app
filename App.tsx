@@ -14,6 +14,7 @@ import env from './config/env'
 import AppNavigator from './AppNavigator'
 import Authendication from './components/Authendication'
 import DataProvider from './data'
+import GlobalValue from './GlobalValue'
 
 if (!firebase.apps.length) {
   firebase.initializeApp(env.firebase)
@@ -38,9 +39,11 @@ const App: React.FC<any> = () => {
       <SafeView>
         <Authendication>
           <DataProvider>
-            <NavigationContainer>
-              <AppNavigator />
-            </NavigationContainer>
+            <GlobalValue>
+              <NavigationContainer>
+                <AppNavigator />
+              </NavigationContainer>
+            </GlobalValue>
           </DataProvider>
         </Authendication>
       </SafeView>

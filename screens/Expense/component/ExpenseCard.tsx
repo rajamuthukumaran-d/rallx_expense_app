@@ -73,14 +73,19 @@ const ExpenseCard: React.FC<ExpenseCardProps> = ({ data, date }) => {
       </Box>
 
       <Box>
-        {categories.map(account => (
-          <Box key={account} mt="3">
-            <Text color="primary.200" fontFamily={fonts.Montserrat500} mb="1.5">
-              {account}
+        {categories.map(cat => (
+          <Box key={cat} mt="3">
+            <Text
+              color="primary.200"
+              fontSize="md"
+              fontFamily={fonts.Montserrat700}
+              mb="3"
+            >
+              {cat}
             </Text>
-            {formattedExp[account]?.map(exp => (
+            {formattedExp[cat]?.map(exp => (
               <Pressable key={exp.id} onPress={() => openAddExpense(exp)}>
-                <Box mb="1">
+                <Box mb="2">
                   <Box style={layout.lrPartition}>
                     <Text>{exp.name}</Text>
                     <Text
@@ -89,7 +94,9 @@ const ExpenseCard: React.FC<ExpenseCardProps> = ({ data, date }) => {
                       {currency(exp.transaction)}
                     </Text>
                   </Box>
-                  <Box>{exp.account?.name}</Box>
+                  <Text fontSize="xs" color="primary.200">
+                    {exp.account?.name}
+                  </Text>
                 </Box>
               </Pressable>
             ))}

@@ -15,6 +15,7 @@ import Settings from '../../screens/Settings'
 import { colors } from '../../config/theme'
 import { fonts } from '../../mixins'
 import AddExpense from '../../screens/Expense/AddExpense'
+import Loan from '../../screens/Loan'
 
 const Tab = createBottomTabNavigator()
 
@@ -109,7 +110,7 @@ const Navigation: React.FC = (): React.ReactElement => {
         />
         <Tab.Screen
           name={routes.loan.default}
-          component={Account}
+          component={Loan}
           options={{
             tabBarIcon: ({ focused }) => (
               <FontAwesome

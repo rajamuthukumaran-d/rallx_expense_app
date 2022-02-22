@@ -1,5 +1,5 @@
 export enum LoanTypes {
-  'EMI' = 'EMI',
+  'EMI' = 'emi',
   'credit_card' = 'credit_card',
   'loan' = 'loan',
 }

@@ -40,6 +40,9 @@ export class Loan {
   payment!: number
 
   @Column({ nullable: true })
+  opened_date: Date
+
+  @Column({ nullable: true })
   due_date!: Date
 
   @Column({ nullable: true })

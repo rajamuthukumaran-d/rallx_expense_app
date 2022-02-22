@@ -112,3 +112,7 @@ export const genUUID = () => {
       .toLowerCase()
   )
 }
+
+export const convertToInt = (value: NumChar) => {
+  return typeof value === 'string' ? parseInt(value) : value
+}

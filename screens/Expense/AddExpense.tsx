@@ -18,18 +18,23 @@ import { Account } from '../../data/entities/account'
 import useMountEffect from '../../hooks/useMountEffect'
 import { nullify } from '../../utils/commonFunctions'
 import AccountSelector from './component/AccountSelector'
+import { Loan } from '../../data/entities/loan'
+import useBalanceAction from '../../GlobalValue/Actions/useBalanceAction'
 
 const AddExpense: React.FC<NativeStackScreenProps<any>> = ({
   navigation,
   route,
 }) => {
   const database = useDatabase()
+  const { reload } = useBalanceAction()
 
   const [accountList, setAccountList] = useState<Account[]>([])
+  const [loanList, setLoanList] = useState<Loan[]>([])
 
   // loaders
   const [isLoading, setLoading] = useState(false)
   const [isAccountLoading, setAccountLoading] = useState(false)
+  const [isLoanLoading, setLoanLoading] = useState(false)
 
   const existingData: Expense = useMemo(() => {
     return route.params?.data
@@ -82,10 +87,20 @@ const AddExpense: React.FC<NativeStackScreenProps<any>> = ({
       .then(res => setAccountList(res))
   }
 
+  const getLoan = () => {
+    database.loanRepo
+      .getAllLoans({
+        setLoading: setLoanLoading,
+        canUseToPay: true,
+      })
+      .then(res => setLoanList(res))
+  }
+
   const addExpense = (data: Transaction) => {
-    database.expenseRepo
-      .addExpense(data, { setLoading })
-      .then(() => navigation.goBack())
+    database.expenseRepo.addExpense(data, { setLoading }).then(() => {
+      reload()
+      navigation.goBack()
+    })
   }
 
   // -----------------------------------------------------------------------
@@ -103,6 +118,7 @@ const AddExpense: React.FC<NativeStackScreenProps<any>> = ({
 
   useMountEffect(() => {
     getAccounts()
+    getLoan()
   }, [])
 
   // -----------------------------------------------------------------------
@@ -110,6 +126,7 @@ const AddExpense: React.FC<NativeStackScreenProps<any>> = ({
   const loaders = {
     isLoading,
     isAccountLoading,
+    isLoanLoading,
   }
 
   return (
@@ -129,6 +146,7 @@ const AddExpense: React.FC<NativeStackScreenProps<any>> = ({
 
         <AccountSelector
           accountList={accountList}
+          loanList={loanList}
           expenseForm={expenseForm}
           formProps={formProps}
           loaders={loaders}

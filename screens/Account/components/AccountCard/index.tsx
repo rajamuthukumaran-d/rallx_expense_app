@@ -17,7 +17,7 @@ const AccountCard: React.FC<AccountCardProps> = ({ data, onPress }) => {
     <Pressable onPress={() => onPress(data)}>
       <Box
         style={[layout.lrPartition]}
-        bg="primary.500"
+        bg="primary.800"
         borderRadius={15}
         p={5}
         my={2}

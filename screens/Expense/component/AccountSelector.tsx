@@ -1,5 +1,5 @@
-import React from 'react'
-import { Box, IconButton, Text } from 'native-base'
+import React, { useState } from 'react'
+import { Box, IconButton, Switch, Text } from 'native-base'
 import {
   Control,
   FieldErrors,
@@ -19,6 +19,8 @@ import { CustomButton } from '../../../components/Input/Button'
 import { ExpenseType } from '../../../data/constants/expense'
 import { RadioOption } from '../../../components/Input/RadioGroup'
 import Label from '../../../components/Label'
+import { layout } from '../../../mixins'
+import { Loan } from '../../../data/entities/loan'
 
 export type AccountSectionProps = {
   formProps: {
@@ -29,9 +31,11 @@ export type AccountSectionProps = {
   }
   expenseForm: UseFormReturn<any, Record<string, unknown>>
   accountList: Account[]
+  loanList: Loan[]
   loaders: {
-    isAccountLoading: boolean
     isLoading: boolean
+    isAccountLoading: boolean
+    isLoanLoading: boolean
   }
 }
 
@@ -46,12 +50,9 @@ export const processOptions: RadioOption[] = [
   },
 ]
 
-const AccountSelector: React.FC<AccountSectionProps> = ({
-  formProps,
-  expenseForm,
-  accountList,
-  loaders,
-}) => {
+const AccountSelector: React.FC<AccountSectionProps> = props => {
+  const { expenseForm } = props || {}
+
   // ------------------ React hook form initaliztation -------------------
 
   const { control, getValues } = expenseForm
@@ -82,62 +83,15 @@ const AccountSelector: React.FC<AccountSectionProps> = ({
 
   return (
     <Box>
-      <Label isRequired>Accounts</Label>
+      <Label isRequired>Transactions</Label>
       <Box>
-        {fields?.map((field, index) => {
-          const path = `accounts.[${index}]`
-
-          return (
-            <Box
-              // eslint-disable-next-line react/no-array-index-key
-              key={index}
-              borderRadius={25}
-              my={4}
-              px={4}
-              pt={4}
-              bg="black.200"
-            >
-              <Box flexWrap="wrap" flexDirection="row-reverse" mb="-5">
-                <IconButton
-                  variant="ghost"
-                  _icon={{
-                    as: MaterialIcons,
-                    name: 'close',
-                    color: 'white.100',
-                    size: 6,
-                  }}
-                  borderRadius={50}
-                  onPress={() => removeAccountField(index)}
-                />
-              </Box>
-
-              <FormSelectField
-                name={`${path}.account`}
-                label="Account"
-                options={accountList}
-                {...formProps}
-                isDisabled={loaders.isLoading || loaders.isAccountLoading}
-                isRequired
-              />
-
-              <FormTextField
-                name={`${path}.amount`}
-                label="Amount"
-                keyboardType="numeric"
-                isRequired
-                {...formProps}
-              />
-
-              <FormRadioGroup
-                name={`${path}.process`}
-                options={processOptions}
-                flexDirection="row"
-                isRequired
-                {...formProps}
-              />
-            </Box>
-          )
-        })}
+        {fields?.map((field, index) => (
+          <TransactionEntry
+            {...props}
+            index={index}
+            removeAccountField={removeAccountField}
+          />
+        ))}
       </Box>
       <Box mb={4}>
         <CustomButton onPress={addAccountField}>
@@ -147,5 +101,105 @@ const AccountSelector: React.FC<AccountSectionProps> = ({
     </Box>
   )
 }
+
+const TransactionEntry: React.FC<
+  {
+    index: number
+    removeAccountField: (index: number) => void
+  } & AccountSectionProps
+> = React.memo(
+  ({
+    expenseForm,
+    formProps,
+    accountList,
+    loanList,
+    loaders,
+    index,
+    removeAccountField,
+  }) => {
+    const { setValue } = expenseForm
+    const path = `accounts.[${index}]`
+
+    const [isLoan, setLoan] = useState(false)
+
+    const toggleLoan = () => {
+      if (isLoan) {
+        setValue(`${path}.loan`, '')
+      } else {
+        setValue(`${path}.account`, '')
+      }
+      setLoan(prev => !prev)
+    }
+
+    return (
+      <Box
+        // eslint-disable-next-line react/no-array-index-key
+        key={index}
+        borderRadius={25}
+        my={4}
+        px={4}
+        pt={4}
+        bg="black.200"
+      >
+        <Box flexWrap="wrap" flexDirection="row-reverse" mb="-5">
+          <IconButton
+            variant="ghost"
+            _icon={{
+              as: MaterialIcons,
+              name: 'close',
+              color: 'white.100',
+              size: 6,
+            }}
+            borderRadius={50}
+            onPress={() => removeAccountField(index)}
+          />
+        </Box>
+
+        {!isLoan ? (
+          <FormSelectField
+            name={`${path}.account`}
+            label="Account"
+            options={accountList}
+            {...formProps}
+            isDisabled={loaders.isLoading || loaders.isAccountLoading}
+            isRequired
+          />
+        ) : (
+          <FormSelectField
+            name={`${path}.loan`}
+            label="Loan"
+            options={loanList}
+            {...formProps}
+            isDisabled={loaders.isLoading || loaders.isLoanLoading}
+            isRequired
+          />
+        )}
+
+        <FormTextField
+          name={`${path}.amount`}
+          label="Amount"
+          keyboardType="numeric"
+          isRequired
+          {...formProps}
+        />
+
+        <Box style={layout.lrPartition}>
+          <FormRadioGroup
+            name={`${path}.process`}
+            options={processOptions}
+            flexDirection="row"
+            isRequired
+            {...formProps}
+          />
+
+          <Box mt="-5" style={layout.asideRow}>
+            <Switch isChecked={isLoan} onChange={toggleLoan} />
+            Loan
+          </Box>
+        </Box>
+      </Box>
+    )
+  },
+)
 
 export default AccountSelector
