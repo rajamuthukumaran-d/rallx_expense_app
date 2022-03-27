@@ -2,7 +2,7 @@ import 'reflect-metadata'
 import 'intl'
 import 'intl/locale-data/jsonp/en'
 import React from 'react'
-import firebase from 'firebase'
+import { initializeApp } from 'firebase/app'
 import { NavigationContainer } from '@react-navigation/native'
 import { StatusBar } from 'expo-status-bar'
 import { SSRProvider } from '@react-aria/ssr'
@@ -17,12 +17,9 @@ import Authendication from './components/Authendication'
 import DataProvider from './data'
 import GlobalValue from './GlobalValue'
 
-if (!firebase.apps.length) {
-  firebase.initializeApp(env.firebase)
-} else {
-  firebase.app()
-}
-// firebase.analytics()
+// if (!getApp()?.name?.length) {
+initializeApp(env.firebase)
+// }
 
 const App: React.FC<any> = () => {
   // fonts

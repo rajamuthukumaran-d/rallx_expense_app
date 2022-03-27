@@ -1,7 +1,14 @@
-import React from 'react'
-import { Box, Button } from 'native-base'
-import * as Google from 'expo-google-app-auth'
-import firebase from 'firebase'
+import React, { useEffect } from 'react'
+import { Box, Button, Toast } from 'native-base'
+import { useAuthRequest } from 'expo-auth-session/providers/google'
+import { maybeCompleteAuthSession } from 'expo-web-browser'
+import {
+  getAuth,
+  signInWithCredential,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+} from 'firebase/auth'
+import { getDatabase, ref, set } from 'firebase/database'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
 
 import { AntDesign } from '@expo/vector-icons'
@@ -9,99 +16,106 @@ import { Text } from '../../components/Input'
 import env from '../../config/env'
 import { logError } from '../../utils/commonFunctions'
 
+maybeCompleteAuthSession()
+
 const Login: React.FC<NativeStackScreenProps<any>> = ({
   navigation,
 }): React.ReactElement => {
+  const auth = getAuth()
+  const database = getDatabase()
+
   // --------------------------- Google SSO -----------------------------------
-  const isUserEqual = (googleUser, firebaseUser) => {
-    if (firebaseUser) {
-      const { providerData } = firebaseUser
-      for (let i = 0; i < providerData.length; i += 1) {
-        if (
-          providerData[i].providerId ===
-            firebase.auth.GoogleAuthProvider.PROVIDER_ID &&
-          providerData[i].uid === googleUser.getBasicProfile().getId()
-        ) {
-          // We don't need to reauth the Firebase connection.
-          return true
-        }
-      }
-    }
-    return false
-  }
+  const [request, response, promptAsync] = useAuthRequest({
+    expoClientId: env.google.clientID,
+    androidClientId: env.google.clientID,
+    scopes: ['profile', 'email'],
+  })
+
+  // const isUserEqual = (googleUser, firebaseUser) => {
+  //   if (firebaseUser) {
+  //     const { providerData } = firebaseUser
+  //     for (let i = 0; i < providerData.length; i += 1) {
+  //       if (
+  //         providerData[i].providerId === GoogleAuthProvider.PROVIDER_ID &&
+  //         providerData[i].uid === googleUser.getBasicProfile().getId()
+  //       ) {
+  //         // We don't need to reauth the Firebase connection.
+  //         return true
+  //       }
+  //     }
+  //   }
+  //   return false
+  // }
 
   const onSignIn = googleUser => {
     // console.log('Google Auth Response', googleUser)
     // We need to register an Observer on Firebase Auth to make sure auth is initialized.
-    const unsubscribe = firebase.auth().onAuthStateChanged(firebaseUser => {
+    const unsubscribe = onAuthStateChanged(auth, () => {
       unsubscribe()
       // Check if we are already signed-in Firebase with the correct user.
-      if (!isUserEqual(googleUser, firebaseUser)) {
-        // Build Firebase credential with the Google ID token.
-        const credential = firebase.auth.GoogleAuthProvider.credential(
-          // googleUser.getAuthResponse().id_token,
-          googleUser.idToken,
-          googleUser.accessToken,
-        )
+      // if (!isUserEqual(googleUser, firebaseUser)) {
+      // Build Firebase credential with the Google ID token.
+      const credential = GoogleAuthProvider.credential(
+        googleUser.idToken,
+        googleUser.accessToken,
+      )
 
-        // Sign in with credential from the Google user.
-        firebase
-          .auth()
-          .signInWithCredential(credential)
-          .then(res => {
-            if (res.additionalUserInfo.isNewUser) {
-              firebase
-                .database()
-                .ref(`/users/${res.user.uid}`)
-                .set({
-                  email: res.user.email,
-                  name: res.user.displayName,
-                  picture: res.user.photoURL,
-                  created_at: Date.now(),
-                  last_login: Date.now(),
+      // Sign in with credential from the Google user.
+      signInWithCredential(auth, credential)
+        .then(res => {
+          if (
+            res.user.metadata.creationTime === res.user.metadata.lastSignInTime
+          ) {
+            const userRef = ref(database, `/users/${res.user.uid}`)
+            set(userRef, {
+              email: res.user.email,
+              name: res.user.displayName,
+              picture: res.user.photoURL,
+              created_at: Date.now(),
+              last_login: Date.now(),
+            })
+              .then(() => {
+                navigation.navigate('home')
+              })
+              .catch(err => logError(err))
+          } else {
+            const userRef = ref(database, `/users/${res.user.uid}`)
+            set(userRef, {
+              last_login: Date.now(),
+            })
+              .then(() => {
+                navigation.navigate('home')
+              })
+              .catch(err => {
+                logError(err)
+                Toast.show({
+                  description: JSON.stringify(err),
                 })
-                .then(() => {
-                  navigation.navigate('home')
-                })
-                .catch(err => logError(err))
-            } else {
-              firebase
-                .database()
-                .ref(`/users/${res.user.uid}`)
-                .set({
-                  last_login: Date.now(),
-                })
-                .then(() => {
-                  navigation.navigate('home')
-                })
-                .catch(err => logError(err))
-            }
+              })
+          }
+        })
+        .catch(error => {
+          logError(error)
+          Toast.show({
+            description: JSON.stringify(error),
           })
-          .catch(error => {
-            logError(error)
-          })
-      } else {
-        // console.log('User already signed-in Firebase.')
-      }
+        })
+      // } else {
+      //   // console.log('User already signed-in Firebase.')
+      // }
     })
   }
 
-  const signInWithGoogle = async () => {
-    try {
-      const result = await Google.logInAsync({
-        androidClientId: env.google.clientID,
-        scopes: ['profile', 'email'],
-      })
-
-      if (result.type === 'success') {
-        onSignIn(result)
-        return result.accessToken
+  useEffect(() => {
+    if (response?.type === 'success') {
+      if (!response?.error) {
+        onSignIn(response?.authentication)
+      } else {
+        logError(response.error)
       }
-      return { cancelled: true }
-    } catch (e) {
-      return { error: true }
     }
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [response])
 
   //-------------------------------------------------------------------------
 
@@ -117,7 +131,8 @@ const Login: React.FC<NativeStackScreenProps<any>> = ({
       </Box>
       <Box>
         <Button
-          onPress={signInWithGoogle}
+          isDisabled={!request}
+          onPress={() => promptAsync()}
           startIcon={<AntDesign name="google" size={24} color="black" />}
         >
           Sign in

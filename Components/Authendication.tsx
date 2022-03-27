@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState, useContext } from 'react'
-import firebase from 'firebase'
+import { getAuth, onAuthStateChanged } from 'firebase/auth'
 
 export type AuthObject = {
   uid: string | null
@@ -21,7 +21,8 @@ const Authendication: React.FC = ({ children }): React.ReactElement => {
   const authMemo = useMemo(() => authInfo, [authInfo])
 
   const checkIfLoggedIn = () => {
-    const unSubscribe = firebase.auth().onAuthStateChanged(user => {
+    const auth = getAuth()
+    const unSubscribe = onAuthStateChanged(auth, user => {
       if (user) {
         setAuthInfo({
           uid: user.uid,

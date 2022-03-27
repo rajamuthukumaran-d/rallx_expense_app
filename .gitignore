@@ -8,6 +8,7 @@ npm-debug.*
 *.mobileprovision
 *.orig.*
 web-build/
+*.log
 
 # macOS
 .DS_Store
@@ -16,6 +17,7 @@ web-build/
 .env
 env
 env.d.ts
+google-services.json
 
 # IDE
 .vscode

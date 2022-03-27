@@ -1,5 +1,5 @@
 import React from 'react'
-import firebase from 'firebase'
+import { signOut, getAuth } from 'firebase/auth'
 import { Box, Button, Pressable, Text } from 'native-base'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { MaterialIcons } from '@expo/vector-icons'
@@ -12,7 +12,10 @@ import { colors } from '../../config/theme'
 const Settings: React.FC<NativeStackScreenProps<any>> = ({
   navigation,
 }): React.ReactElement => {
-  const handleSignOut = () => firebase.auth().signOut()
+  const handleSignOut = () => {
+    const auth = getAuth()
+    signOut(auth)
+  }
 
   const openSetting = (path: string) => {
     navigation.push(path)
