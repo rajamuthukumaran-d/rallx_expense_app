@@ -8,7 +8,7 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
 } from 'firebase/auth'
-import { getDatabase, ref, set } from 'firebase/database'
+import { getDatabase, ref, set, update } from 'firebase/database'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
 
 import { AntDesign } from '@expo/vector-icons'
@@ -26,9 +26,13 @@ const Login: React.FC<NativeStackScreenProps<any>> = ({
 
   // --------------------------- Google SSO -----------------------------------
   const [request, response, promptAsync] = useAuthRequest({
-    expoClientId: env.google.clientID,
+    expoClientId: env.google.expoClientID,
     androidClientId: env.google.clientID,
-    scopes: ['profile', 'email'],
+    scopes: [
+      'openid',
+      'https://www.googleapis.com/auth/userinfo.profile',
+      'https://www.googleapis.com/auth/userinfo.email',
+    ],
   })
 
   // const isUserEqual = (googleUser, firebaseUser) => {
@@ -80,7 +84,7 @@ const Login: React.FC<NativeStackScreenProps<any>> = ({
               .catch(err => logError(err))
           } else {
             const userRef = ref(database, `/users/${res.user.uid}`)
-            set(userRef, {
+            update(userRef, {
               last_login: Date.now(),
             })
               .then(() => {
