@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { Box, Button, Toast } from 'native-base'
+import { Box, Button } from 'native-base'
 import { useAuthRequest } from 'expo-auth-session/providers/google'
 import { maybeCompleteAuthSession } from 'expo-web-browser'
 import {
@@ -76,17 +76,11 @@ const Login: React.FC<NativeStackScreenProps<any>> = ({
               })
               .catch(err => {
                 logError(err)
-                Toast.show({
-                  description: JSON.stringify(err),
-                })
               })
           }
         })
         .catch(error => {
           logError(error)
-          Toast.show({
-            description: JSON.stringify(error),
-          })
         })
     })
   }
