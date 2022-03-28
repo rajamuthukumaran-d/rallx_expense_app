@@ -4,6 +4,7 @@ import AddExpense from './screens/Expense/AddExpense'
 import UpdateExpense from './screens/Expense/UpdateExpense'
 import AddLoan from './screens/Loan/AddLoan'
 import Category from './screens/Settings/Category'
+import Data from './screens/Settings/Data'
 import { RouteEntry } from './utils/commonTypes'
 
 export const modelRouteMap: RouteEntry[] = [
@@ -28,5 +29,9 @@ export const modelRouteMap: RouteEntry[] = [
   {
     name: routes.settings.categories,
     component: Category,
+  },
+  {
+    name: routes.settings.data,
+    component: Data,
   },
 ]
