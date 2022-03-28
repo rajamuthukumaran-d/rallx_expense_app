@@ -29,7 +29,7 @@ const MonthPicker: React.FC<MonthPickerProps> = ({
   const handleMonth = (month: NumChar) => {
     const currentYear = moment(value).format('y')
     if (onChange) {
-      onChange(moment(`${month} ${currentYear}`).toDate())
+      onChange(moment(`15 ${month} ${currentYear}`, 'DD MMMM YYYY'))
     }
     handleClose()
   }
