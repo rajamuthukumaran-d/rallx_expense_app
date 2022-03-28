@@ -1,7 +1,7 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react'
 import { Connection, createConnection, getConnectionManager } from 'typeorm'
 import { AuthObject, useAuth } from '../components/Authendication'
-import SplashScreen from '../screens/SplashScreen'
+import { MoneyLoader } from '../components/FullscreenLoader'
 import { logError } from '../utils/commonFunctions'
 import { AccountController } from './controller/account'
 import { CategoryController } from './controller/category'
@@ -68,7 +68,7 @@ const DataProvider: React.FC = ({ children }): React.ReactElement => {
   }, [conn, connect])
 
   if (!conn) {
-    return <SplashScreen />
+    return <MoneyLoader />
   }
 
   return (

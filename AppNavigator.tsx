@@ -7,7 +7,7 @@ import { routes } from './config/routes'
 import Home from './Home'
 import { modelRouteMap } from './AppModels'
 import { RouteEntry } from './utils/commonTypes'
-import SplashScreen from './screens/SplashScreen'
+import { MoneyLoader } from './components/FullscreenLoader'
 
 const Stack = createNativeStackNavigator()
 
@@ -38,7 +38,7 @@ const AppNavigator: React.FC = (): React.ReactElement => {
         <>
           <Stack.Screen
             name={routes.login}
-            component={authInfo?.isCheckingAuth ? SplashScreen : Login}
+            component={authInfo?.isCheckingAuth ? MoneyLoader : Login}
           />
         </>
       )}

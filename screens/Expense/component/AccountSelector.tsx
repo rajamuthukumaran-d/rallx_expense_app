@@ -88,6 +88,8 @@ const AccountSelector: React.FC<AccountSectionProps> = props => {
         {fields?.map((field, index) => (
           <TransactionEntry
             {...props}
+            // eslint-disable-next-line react/no-array-index-key
+            key={index}
             index={index}
             removeAccountField={removeAccountField}
           />

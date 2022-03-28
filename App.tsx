@@ -9,13 +9,13 @@ import { SSRProvider } from '@react-aria/ssr'
 
 import ThemeProvider from './components/ThemeProvider'
 import { useMontserrat, usePoppins } from './hooks/fonts'
-import SplashScreen from './screens/SplashScreen'
 import SafeView from './components/SafeView'
 import env from './config/env'
 import AppNavigator from './AppNavigator'
 import Authendication from './components/Authendication'
 import DataProvider from './data'
 import GlobalValue from './GlobalValue'
+import { MoneyLoader } from './components/FullscreenLoader'
 
 // if (!getApp()?.name?.length) {
 initializeApp(env.firebase)
@@ -27,7 +27,7 @@ const App: React.FC<any> = () => {
   const { isMontserratLoaded } = useMontserrat()
 
   if (!isPoppinsloaded || !isMontserratLoaded) {
-    return <SplashScreen />
+    return <MoneyLoader />
   }
 
   return (
