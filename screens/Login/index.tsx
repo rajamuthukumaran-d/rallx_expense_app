@@ -15,6 +15,7 @@ import { AntDesign } from '@expo/vector-icons'
 import { Text } from '../../components/Input'
 import env from '../../config/env'
 import { logError } from '../../utils/commonFunctions'
+import { useAuth } from '../../components/Authendication'
 
 maybeCompleteAuthSession()
 
@@ -23,6 +24,8 @@ const Login: React.FC<NativeStackScreenProps<any>> = ({
 }): React.ReactElement => {
   const auth = getAuth()
   const database = getDatabase()
+
+  const authData = useAuth()
 
   // --------------------------- Google SSO -----------------------------------
   const [request, response, promptAsync] = useAuthRequest({
@@ -35,29 +38,9 @@ const Login: React.FC<NativeStackScreenProps<any>> = ({
     ],
   })
 
-  // const isUserEqual = (googleUser, firebaseUser) => {
-  //   if (firebaseUser) {
-  //     const { providerData } = firebaseUser
-  //     for (let i = 0; i < providerData.length; i += 1) {
-  //       if (
-  //         providerData[i].providerId === GoogleAuthProvider.PROVIDER_ID &&
-  //         providerData[i].uid === googleUser.getBasicProfile().getId()
-  //       ) {
-  //         // We don't need to reauth the Firebase connection.
-  //         return true
-  //       }
-  //     }
-  //   }
-  //   return false
-  // }
-
   const onSignIn = googleUser => {
-    // console.log('Google Auth Response', googleUser)
-    // We need to register an Observer on Firebase Auth to make sure auth is initialized.
     const unsubscribe = onAuthStateChanged(auth, () => {
       unsubscribe()
-      // Check if we are already signed-in Firebase with the correct user.
-      // if (!isUserEqual(googleUser, firebaseUser)) {
       // Build Firebase credential with the Google ID token.
       const credential = GoogleAuthProvider.credential(
         googleUser.idToken,
@@ -67,6 +50,7 @@ const Login: React.FC<NativeStackScreenProps<any>> = ({
       // Sign in with credential from the Google user.
       signInWithCredential(auth, credential)
         .then(res => {
+          // update firebase database
           if (
             res.user.metadata.creationTime === res.user.metadata.lastSignInTime
           ) {
@@ -104,12 +88,10 @@ const Login: React.FC<NativeStackScreenProps<any>> = ({
             description: JSON.stringify(error),
           })
         })
-      // } else {
-      //   // console.log('User already signed-in Firebase.')
-      // }
     })
   }
 
+  // monitor login status
   useEffect(() => {
     if (response?.type === 'success') {
       if (!response?.error) {
@@ -135,7 +117,7 @@ const Login: React.FC<NativeStackScreenProps<any>> = ({
       </Box>
       <Box>
         <Button
-          isDisabled={!request}
+          isDisabled={!request || authData?.isCheckingAuth}
           onPress={() => promptAsync()}
           startIcon={<AntDesign name="google" size={24} color="black" />}
         >

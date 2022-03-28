@@ -6,22 +6,30 @@ export type AuthObject = {
   name?: string
   email?: string
   isAuthendicated: boolean
+  isCheckingAuth: boolean
 }
 
 const Auth = React.createContext<AuthObject>({
   uid: null,
   isAuthendicated: false,
+  isCheckingAuth: false,
 })
 
 const Authendication: React.FC = ({ children }): React.ReactElement => {
   const [authInfo, setAuthInfo] = useState<AuthObject>({
     uid: null,
     isAuthendicated: false,
+    isCheckingAuth: false,
   })
   const authMemo = useMemo(() => authInfo, [authInfo])
 
   const checkIfLoggedIn = () => {
     const auth = getAuth()
+    setAuthInfo(prev => ({
+      ...prev,
+      isCheckingAuth: true,
+    }))
+
     const unSubscribe = onAuthStateChanged(auth, user => {
       if (user) {
         setAuthInfo({
@@ -29,11 +37,13 @@ const Authendication: React.FC = ({ children }): React.ReactElement => {
           name: user.displayName,
           email: user.email,
           isAuthendicated: true,
+          isCheckingAuth: false,
         })
       } else {
         setAuthInfo({
           uid: null,
           isAuthendicated: false,
+          isCheckingAuth: false,
         })
       }
     })
