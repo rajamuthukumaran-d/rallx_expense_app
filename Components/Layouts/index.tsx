@@ -99,6 +99,8 @@ export const ModelContainer: React.FC<ModelContainerProps> = ({
 
 export type ScreenModelContainerProps = Omit<ModelContainerProps, 'onClose'> & {
   onBack?: OnPressCallback
+  titleCompanion?: any
+  titleCompanionProps?: IBoxProps
 }
 
 export const ScreenModelContainer: React.FC<ScreenModelContainerProps> = ({
@@ -109,6 +111,8 @@ export const ScreenModelContainer: React.FC<ScreenModelContainerProps> = ({
   action,
   actionProps,
   label,
+  titleCompanion,
+  titleCompanionProps,
   ...rest
 }) => {
   const navigatior = useNavigation()
@@ -136,6 +140,10 @@ export const ScreenModelContainer: React.FC<ScreenModelContainerProps> = ({
           </Box>
           <Heading label={label} fontSize="2xl" ml="2" />
         </Box>
+
+        {!!titleCompanion && (
+          <Box {...(titleCompanionProps || {})}>{titleCompanion}</Box>
+        )}
       </Box>
       <Box
         flex={1}

@@ -26,5 +26,6 @@ export const routes = {
     default: 'settings',
     categories: 'settings_category',
     data: 'settings_data',
+    logs: 'settings_logs',
   },
 }

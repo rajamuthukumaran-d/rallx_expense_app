@@ -5,6 +5,7 @@ import UpdateExpense from './screens/Expense/UpdateExpense'
 import AddLoan from './screens/Loan/AddLoan'
 import Category from './screens/Settings/Category'
 import Data from './screens/Settings/Data'
+import Logs from './screens/Settings/Logs'
 import { RouteEntry } from './utils/commonTypes'
 
 export const modelRouteMap: RouteEntry[] = [
@@ -33,5 +34,9 @@ export const modelRouteMap: RouteEntry[] = [
   {
     name: routes.settings.data,
     component: Data,
+  },
+  {
+    name: routes.settings.logs,
+    component: Logs,
   },
 ]

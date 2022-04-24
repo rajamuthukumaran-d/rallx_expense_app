@@ -1,7 +1,11 @@
 import moment from 'moment'
+
 import { ExpenseType } from '../data/constants/expense'
 import { ExpenseProcess } from '../data/interface/expense'
+import { getAsyncData, setAsyncData } from './asyncStorage'
 import { NumChar } from './commonTypes'
+
+// -----------------------------------------------------------------------
 
 export type CurrencyProps = (
   cur: number | string,
@@ -32,6 +36,8 @@ export const currency: CurrencyProps = (cur, config) => {
   return null
 }
 
+// -----------------------------------------------------------------------
+
 export const dateFmt = (value: Date | unknown, format?: string | boolean) => {
   if (moment(value).isValid()) {
     const isTime = typeof format === 'boolean' && !!format
@@ -43,6 +49,8 @@ export const dateFmt = (value: Date | unknown, format?: string | boolean) => {
   return ''
 }
 
+// -----------------------------------------------------------------------
+
 export const getEnv = (value?: string): string => {
   if (value) {
     return process.env[value] as string
@@ -50,12 +58,20 @@ export const getEnv = (value?: string): string => {
   return undefined
 }
 
+// -----------------------------------------------------------------------
+
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-export const logError = (message: any): void => {
+export const logError = async (message: any) => {
+  const shouldLog = !!(await getAsyncData('shouldLogErrors'))
+
   if (__DEV__) {
     console.error(message)
+  } else if (shouldLog && !__DEV__) {
+    setAsyncData('errorLogs', [JSON.stringify(message)], true)
   }
 }
+
+// -----------------------------------------------------------------------
 
 export const nullify = (value: any): any => {
   return Object.keys(value || {}).reduce((a, key: any) => {
@@ -66,6 +82,8 @@ export const nullify = (value: any): any => {
     }
   }, {})
 }
+
+// -----------------------------------------------------------------------
 
 export const calcTransaction = (
   balance: NumChar,
@@ -81,6 +99,8 @@ export const calcTransaction = (
   }
   return calcBal - calcTrx
 }
+
+// -----------------------------------------------------------------------
 
 // prettier-ignore
 export const updateExistingTransaction = (
@@ -101,6 +121,8 @@ export const updateExistingTransaction = (
   return calcBal - transaction
 }
 
+// -----------------------------------------------------------------------
+
 export const genUUID = () => {
   const timestamp = Math.floor(new Date().getTime() / 1000).toString(16)
   return (
@@ -112,6 +134,8 @@ export const genUUID = () => {
       .toLowerCase()
   )
 }
+
+// -----------------------------------------------------------------------
 
 export const convertToInt = (value: NumChar) => {
   return typeof value === 'string' ? parseInt(value) : value

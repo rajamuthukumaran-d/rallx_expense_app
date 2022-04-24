@@ -17,4 +17,10 @@ export const settingsOptions = [
     icon: 'database',
     iconType: IconType.Entypo,
   },
+  {
+    name: 'Error Logs',
+    path: routes.settings.logs,
+    icon: 'bug',
+    iconType: IconType.Entypo,
+  },
 ]

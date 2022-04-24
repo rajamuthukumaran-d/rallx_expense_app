@@ -42,6 +42,7 @@
     "import/no-extraneous-dependencies": "off",
     "import/order": "warn",
     "no-nested-ternary": "warn",
-    "global-require": "off"
+    "global-require": "off",
+    "react/no-array-index-key": "warn"
   }
 }
