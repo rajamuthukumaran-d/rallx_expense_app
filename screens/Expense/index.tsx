@@ -44,8 +44,8 @@ const Expense: React.FC = (): React.ReactElement => {
         setLoading,
         filter: {
           date: {
-            startDate: moment(currentDate).startOf('M').toDate(),
-            endDate: moment(currentDate).endOf('M').toDate(),
+            startDate: moment(currentDate).startOf('M').toISOString(),
+            endDate: moment(currentDate).endOf('M').toISOString(),
           },
         },
       })
@@ -86,8 +86,8 @@ const Expense: React.FC = (): React.ReactElement => {
   const getBalance = async () => {
     const res = await database.expenseRepo.getBalance({
       date: {
-        startDate: moment(currentDate).startOf('M').toDate(),
-        endDate: moment(currentDate).endOf('M').toDate(),
+        startDate: moment(currentDate).startOf('M').toISOString(),
+        endDate: moment(currentDate).endOf('M').toISOString(),
       },
     })
     setBalance({

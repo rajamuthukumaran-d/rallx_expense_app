@@ -12,10 +12,10 @@ import { Loan } from './loan'
 @Entity('expense')
 export class Expense {
   @PrimaryGeneratedColumn('uuid')
-  id: string
+  id!: string
 
   @Column()
-  transaction_id: string
+  transaction_id!: string
 
   @Column()
   user_id!: string
@@ -28,7 +28,7 @@ export class Expense {
 
   @ManyToOne(() => Category, { nullable: true })
   @JoinColumn()
-  category: Category
+  category!: Category
 
   @ManyToOne(() => Account, { nullable: true })
   @JoinColumn()
@@ -59,7 +59,7 @@ export class Expense {
   exp_date!: Date
 
   @Column()
-  doesnt_count: boolean
+  doesnt_count!: boolean
 
   @Column({ nullable: true })
   description!: string

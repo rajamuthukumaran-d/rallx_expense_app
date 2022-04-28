@@ -1,5 +1,9 @@
 import moment from 'moment'
-import { DateRange, TransactionRange } from '../../utils/commonTypes'
+import {
+  DateRange,
+  MomentDate,
+  TransactionRange,
+} from '../../utils/commonTypes'
 import { ExpenseType } from '../constants/expense'
 import { Account } from '../entities/account'
 import { Category } from '../entities/category'
@@ -23,7 +27,7 @@ export type Transaction = {
   id?: string
   name: string
   category?: string | Category
-  date: Date
+  date: MomentDate
   description?: string
   accounts?: AccountAmt[]
 }
