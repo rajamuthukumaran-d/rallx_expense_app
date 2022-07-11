@@ -1,14 +1,15 @@
 {
   "expo": {
-    "name": "rallx_expense_app",
+    "name": "Rallx Expense",
     "slug": "rallx-expense",
+    "scheme": "io.rallx.expense",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#000"
     },
     "updates": {
       "fallbackToCacheTimeout": 0
@@ -22,12 +23,23 @@
       "versionCode": 0,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#FFFFFF"
-      }
+        "backgroundColor": "#000"
+      },
+      "config": {
+        "googleSignIn": {
+          "apiKey": "API_KEY",
+          "certificateHash": "CERT_HASH"
+        }
+      },
+      "permissions": ["WRITE_EXTERNAL_STORAGE", "READ_EXTERNAL_STORAGE"]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": ["@config-plugins/android-jsc-intl"]
+    "plugins": ["@config-plugins/android-jsc-intl"],
+    "description": "App to manage income and expense",
+    "packagerOpts": {
+      "config": "metro.config.js"
+    }
   }
 }
