@@ -67,7 +67,7 @@ export const logError = async (message: any) => {
   if (__DEV__) {
     console.error(message)
   } else if (shouldLog && !__DEV__) {
-    setAsyncData('errorLogs', [JSON.stringify(message)], true)
+    await setAsyncData('errorLogs', [JSON.stringify(message)], true)
   }
 }
 

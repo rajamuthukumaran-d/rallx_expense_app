@@ -25,7 +25,7 @@ export const setAsyncData = async (
 
     return await AsyncStorage.setItem(`@${name}`, storageValue)
   } catch (e) {
-    logError(e)
+    await logError(e)
   }
 
   return null

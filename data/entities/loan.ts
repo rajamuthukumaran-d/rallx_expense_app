@@ -24,7 +24,7 @@ export class Loan {
 
   @ManyToOne(() => Category, { nullable: true })
   @JoinColumn()
-  category: Category
+  category!: Category
 
   @ManyToOne(() => Account, { nullable: true })
   @JoinColumn()
@@ -40,7 +40,7 @@ export class Loan {
   payment!: number
 
   @Column({ nullable: true })
-  opened_date: Date
+  opened_date!: Date
 
   @Column({ nullable: true })
   due_date!: number
