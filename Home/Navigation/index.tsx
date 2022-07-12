@@ -13,7 +13,7 @@ import Expense from '../../screens/Expense'
 import Account from '../../screens/Account'
 import Settings from '../../screens/Settings'
 import { colors } from '../../config/theme'
-import { fonts } from '../../mixins'
+import { fonts, layout } from '../../mixins'
 import AddExpense from '../../screens/Expense/AddExpense'
 import Loan from '../../screens/Loan'
 
@@ -32,6 +32,7 @@ const Navigation: React.FC = (): React.ReactElement => {
             paddingBottom: 10,
             paddingTop: 10,
             paddingHorizontal: 10,
+            borderTopColor: '#420264aa',
           },
           tabBarShowLabel: true,
           tabBarLabelStyle: {
@@ -89,13 +90,13 @@ const Navigation: React.FC = (): React.ReactElement => {
             tabBarLabel: '',
             tabBarIcon: () => (
               <Box
-                marginBottom={16}
-                marginTop={7}
+                marginBottom={7}
                 bg="primary.200"
                 borderRadius={50}
                 padding={2}
                 height={16}
                 width={16}
+                style={layout.center}
               >
                 <MaterialIcons name="add" size={48} color={colors.textW} />
               </Box>

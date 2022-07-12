@@ -138,5 +138,5 @@ export const genUUID = () => {
 // -----------------------------------------------------------------------
 
 export const convertToInt = (value: NumChar) => {
-  return typeof value === 'string' ? parseInt(value) : value
+  return typeof value === 'string' ? parseFloat(value) : value
 }

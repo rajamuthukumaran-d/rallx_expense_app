@@ -50,7 +50,7 @@ const Logs: React.FC = () => {
       label="Error Log"
       titleCompanion={<Switch isChecked={isLogOn} onChange={toggleLogStatus} />}
       action={
-        <Box style={layout.lrPartition} p="6">
+        <Box style={layout.lrPartition} w="100%" px="2" py="6">
           <Button
             w="135"
             bg="black.300"

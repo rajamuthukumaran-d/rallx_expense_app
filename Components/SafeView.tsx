@@ -19,6 +19,7 @@ const SafeView: React.FC<SafeViewProps> = ({ children, style, ...rest }) => {
       style={{
         paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
         flex: 1,
+        backgroundColor: '#000',
       }}
     >
       <View style={[style, { flex: 1, backgroundColor: colors.bgD }]} {...rest}>
