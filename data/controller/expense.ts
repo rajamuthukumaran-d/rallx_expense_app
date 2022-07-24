@@ -536,6 +536,7 @@ export class ExpenseController {
         target,
         this.conn,
         Expense,
+        ['account', 'loan', 'category'],
       )
 
       const process = []
@@ -554,7 +555,7 @@ export class ExpenseController {
             { id: accountId },
             {
               balance: calcTransaction(
-                existingData?.account.balance,
+                existingData?.account?.balance,
                 existingData?.transaction,
                 reverseAction,
               ),
@@ -594,7 +595,7 @@ export class ExpenseController {
             { id: loanId },
             {
               balance: calcTransaction(
-                existingData?.loan.balance,
+                existingData?.loan?.balance,
                 existingData?.transaction,
                 reverseAction,
               ),
@@ -606,7 +607,7 @@ export class ExpenseController {
 
       // ========================= Update transfer loan =========================================
 
-      const transferloanId = existingData?.loan?.id
+      const transferloanId = existingData?.transfer_loan?.id
 
       if (transferloanId) {
         const updateLoan = () =>
@@ -614,7 +615,7 @@ export class ExpenseController {
             { id: transferloanId },
             {
               balance: calcTransaction(
-                existingData?.transfer_loan.balance,
+                existingData?.transfer_loan?.balance,
                 existingData?.transaction,
                 existingData?.type as ExpenseProcess,
               ),
