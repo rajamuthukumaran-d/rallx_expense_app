@@ -11,6 +11,7 @@ import {
   FormTextArea,
   FormDatePicker,
   FormCheckbox,
+  FormNumberField,
 } from '../../components/Form'
 import { ModelContainer } from '../../components/Layouts'
 import { nullify } from '../../utils/commonFunctions'
@@ -121,17 +122,19 @@ const AddAccount: React.FC<NativeStackScreenProps<any>> = ({
         {...formProps}
       />
 
-      <FormTextField
+      <FormNumberField
         name="balance"
         label="Balance"
         keyboardType="numeric"
+        isCurrency
         {...formProps}
       />
 
-      <FormTextField
+      <FormNumberField
         name="min_balance"
         label="Minimum Balance"
         keyboardType="numeric"
+        isCurrency
         {...formProps}
       />
 

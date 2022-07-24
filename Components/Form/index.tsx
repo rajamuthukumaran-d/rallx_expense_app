@@ -6,7 +6,7 @@ import {
   FieldErrors,
   RegisterOptions,
 } from 'react-hook-form'
-import { TextField } from '../Input'
+import { NumberField, TextField } from '../Input'
 import Checkbox, { CheckboxProps } from '../Input/Checkbox'
 import DatePicker, { DatePickerProps } from '../Input/DatePicker'
 import RadioGroup, { RadioGroupProps } from '../Input/RadioGroup'
@@ -46,6 +46,37 @@ export const FormTextField: React.FC<FormTextFieldProps> = ({
       rules={{ required: rest.isRequired ? 'Required' : '', ...rules }}
       render={({ field: { onChange, value, onBlur } }) => (
         <TextField
+          {...rest}
+          onBlur={onBlur}
+          value={value}
+          onChangeText={(e: any) => onChange(e)}
+          error={get(errors, `${name}.message`)}
+        />
+      )}
+    />
+  )
+}
+
+// ----------------- Number field ------------------------------------------
+
+export type FormNumberFieldProps = FormFieldCommonProps & TextFieldProps
+
+export const FormNumberField: React.FC<FormNumberFieldProps> = ({
+  name,
+  control,
+  defaultValue,
+  rules = {},
+  errors,
+  ...rest
+}) => {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      defaultValue={defaultValue}
+      rules={{ required: rest.isRequired ? 'Required' : '', ...rules }}
+      render={({ field: { onChange, value, onBlur } }) => (
+        <NumberField
           {...rest}
           onBlur={onBlur}
           value={value}

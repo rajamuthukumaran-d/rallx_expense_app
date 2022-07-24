@@ -1,6 +1,10 @@
 import React, { useMemo } from 'react'
 import { Box } from 'native-base'
-import { FormTextField, FormTextFieldProps } from '../../../components/Form'
+import {
+  FormNumberField,
+  FormTextField,
+  FormTextFieldProps,
+} from '../../../components/Form'
 
 export type AccountInputProps = FormTextFieldProps
 
@@ -16,7 +20,7 @@ const AccountInput: React.FC<AccountInputProps> = ({ name, ...rest }) => {
     <Box>
       <Box>
         <FormTextField name={accountId} isReadOnly {...rest} />
-        <FormTextField name={amount} {...rest} />
+        <FormNumberField name={amount} {...rest} />
       </Box>
     </Box>
   )

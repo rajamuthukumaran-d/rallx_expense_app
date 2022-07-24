@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Box, IconButton, Switch, Text } from 'native-base'
 import {
   Control,
@@ -11,9 +11,9 @@ import { MaterialIcons } from '@expo/vector-icons'
 import { Transaction } from '../../../data/interface/expense'
 import { Account } from '../../../data/entities/account'
 import {
+  FormNumberField,
   FormRadioGroup,
   FormSelectField,
-  FormTextField,
 } from '../../../components/Form'
 import { CustomButton } from '../../../components/Input/Button'
 import { ExpenseType } from '../../../data/constants/expense'
@@ -133,6 +133,15 @@ const TransactionEntry: React.FC<
       setLoan(prev => !prev)
     }
 
+    useEffect(() => {
+      if (isLoan && loanList?.length === 1) {
+        setValue(`${path}.loan`, loanList[0]?.id)
+      } else if (!isLoan && accountList?.length === 1) {
+        setValue(`${path}.account`, loanList[0]?.id)
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isLoan])
+
     return (
       <Box
         // eslint-disable-next-line react/no-array-index-key
@@ -177,11 +186,12 @@ const TransactionEntry: React.FC<
           />
         )}
 
-        <FormTextField
+        <FormNumberField
           name={`${path}.amount`}
           label="Amount"
           keyboardType="numeric"
           isRequired
+          isCurrency
           {...formProps}
         />
 

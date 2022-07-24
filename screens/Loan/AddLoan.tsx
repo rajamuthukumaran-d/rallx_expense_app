@@ -9,6 +9,7 @@ import {
   FormTextArea,
   FormDatePicker,
   FormCheckbox,
+  FormNumberField,
 } from '../../components/Form'
 import { ModelContainer } from '../../components/Layouts'
 import { nullify } from '../../utils/commonFunctions'
@@ -167,37 +168,41 @@ const AddLoan: React.FC<NativeStackScreenProps<any>> = ({
         {...formProps}
       />
 
-      <FormTextField
+      <FormNumberField
         name="balance"
         label="Balance"
         keyboardType="numeric"
+        isCurrency
         {...formProps}
       />
-      <FormTextField
+      <FormNumberField
         name="total_amount"
         label="Total Amount"
         keyboardType="numeric"
+        isCurrency
         isRequired
         {...formProps}
       />
 
-      <FormTextField
+      <FormNumberField
         name="payment"
         label="Payment"
         keyboardType="numeric"
+        isCurrency
         {...formProps}
       />
 
-      <FormTextField
+      <FormNumberField
         name="interest"
         label="Interest"
         keyboardType="numeric"
         {...formProps}
       />
-      <FormTextField
+      <FormNumberField
         name="fees"
         label="Fees"
         keyboardType="numeric"
+        isCurrency
         {...formProps}
       />
       <FormTextField

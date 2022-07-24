@@ -38,6 +38,27 @@ export const currency: CurrencyProps = (cur, config) => {
 
 // -----------------------------------------------------------------------
 
+export type NumberFmtProps = (
+  cur: number | string,
+  config?: {
+    type?: 'IN' | 'US' | string
+    zeroOnNull?: boolean
+  },
+) => string | null
+
+export const numberFmt: CurrencyProps = (num, config) => {
+  const { type = 'IN', zeroOnNull } = config || {}
+  const fmtType = type !== 'IN' ? 'en-US' : 'en-IN'
+
+  const intNum = convertToInt(num)
+
+  if (intNum) return intNum.toLocaleString(fmtType)
+
+  return zeroOnNull ? '0' : ''
+}
+
+// -----------------------------------------------------------------------
+
 export const dateFmt = (value: Date | unknown, format?: string | boolean) => {
   if (moment(value).isValid()) {
     const isTime = typeof format === 'boolean' && !!format
