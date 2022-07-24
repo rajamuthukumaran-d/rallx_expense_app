@@ -58,7 +58,7 @@ const ExpenseCard: React.FC<ExpenseCardProps> = ({ data, date }) => {
   }
 
   return (
-    <Box bg="black.200" px="5" py="3" borderRadius="15" mb="5">
+    <Box bg="black.50" px="5" py="3" borderRadius="15" mb="5">
       <Box style={layout.lrPartition}>
         <Box style={layout.asideRow}>
           <Text fontSize="xl" fontFamily={fonts.Montserrat500}>
@@ -87,7 +87,9 @@ const ExpenseCard: React.FC<ExpenseCardProps> = ({ data, date }) => {
               <Pressable key={exp.id} onPress={() => openAddExpense(exp)}>
                 <Box mb="2">
                   <Box style={layout.lrPartition}>
-                    <Text>{exp.name}</Text>
+                    <Text numberOfLines={1} w={190} ellipsizeMode="tail">
+                      {exp.name}
+                    </Text>
                     <Text
                       color={exp.type === 'income' ? 'green.500' : 'red.500'}
                     >
