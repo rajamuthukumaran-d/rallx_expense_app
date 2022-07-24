@@ -5,6 +5,7 @@ import { MaterialIcons } from '@expo/vector-icons'
 import {
   AddButtonProps,
   ConfirmationButtonProps,
+  ConfirmationTriggerProps,
   CustomButtonProps,
 } from './types'
 import { colors } from '../../../config/theme'
@@ -49,13 +50,37 @@ export const CustomButton: React.FC<CustomButtonProps> = ({
 
 // -----------------------------------------------------------------------
 
+const ConfirmationTrigger: React.FC<ConfirmationTriggerProps> = React.memo(
+  ({
+    trigger,
+    children,
+    onPress,
+    label,
+    isDisabled,
+    disabled,
+    render,
+    ...rest
+  }) => {
+    if (render) return render(onPress, trigger)
+
+    return (
+      <Button
+        {...trigger}
+        onPress={onPress}
+        isDisabled={disabled || isDisabled}
+        {...rest}
+      >
+        {label || children}
+      </Button>
+    )
+  },
+)
+
 export const ConfirmationButton: React.FC<ConfirmationButtonProps> = ({
   msg,
   onCancel,
   onApply,
   onPress,
-  label,
-  children,
   ...rest
 }) => {
   const [isOpen, setOpen] = useState(false)
@@ -77,13 +102,13 @@ export const ConfirmationButton: React.FC<ConfirmationButtonProps> = ({
     <Popover
       isOpen={isOpen}
       onClose={handleClose}
-      trigger={triggerProps => {
-        return (
-          <Button {...triggerProps} onPress={handleOpen} {...rest}>
-            {label || children}
-          </Button>
-        )
-      }}
+      trigger={triggerProps => (
+        <ConfirmationTrigger
+          trigger={triggerProps}
+          onPress={handleOpen}
+          {...rest}
+        />
+      )}
     >
       <Popover.Content
         accessibilityLabel="confirmation_button"
@@ -96,10 +121,10 @@ export const ConfirmationButton: React.FC<ConfirmationButtonProps> = ({
         <Popover.Footer justifyContent="center">
           <Button.Group justifyContent="space-between">
             <CustomButton mx={5} onPress={handleSelection}>
-              <MaterialIcons name="close" size={30} color="red" />
+              <MaterialIcons name="close" size={30} color="#dc2626" />
             </CustomButton>
             <CustomButton mx={5} onPress={e => handleSelection(e, true)}>
-              <MaterialIcons name="done" size={30} color="green" />
+              <MaterialIcons name="done" size={30} color="#16a34a" />
             </CustomButton>
           </Button.Group>
         </Popover.Footer>

@@ -18,10 +18,23 @@ export type CustomButtonProps = {
 } & CommonButtonProps &
   IBoxProps
 
+export type RenderCustomTrigger = (
+  onPress: () => void,
+  trigger: any,
+) => JSX.Element
+
 export type ConfirmationButtonProps = {
   msg?: string
   onCancel?: OnPressCallback
   onApply?: OnPressCallback
   label?: string
+  render?: RenderCustomTrigger
 } & CommonButtonProps &
   IButtonProps
+
+export type ConfirmationTriggerProps = {
+  trigger: any
+  onPress: () => void
+  label?: string
+  render?: RenderCustomTrigger
+} & IButtonProps

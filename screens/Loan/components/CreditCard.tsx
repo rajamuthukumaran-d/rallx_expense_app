@@ -44,7 +44,6 @@ const CreditCard: React.FC<CreditCardProps> = ({ data, onPress }) => {
           <Box style={layout.lrPartition}>
             <Text>Payment</Text>
             <Text color={payment > 0 ? 'red.500' : 'green.500'}>
-              {payment > 0 ? '-' : '+'}
               {currency(payment)}
             </Text>
           </Box>

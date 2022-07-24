@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Box, IconButton, Text } from 'native-base'
+import { Box, IconButton, useToast } from 'native-base'
 import { MaterialIcons } from '@expo/vector-icons'
 
 import { ScreenModelContainer } from '../../../components/Layouts'
@@ -9,9 +9,12 @@ import { CategoryData } from '../../../data/interface/category'
 import useMountEffect from '../../../hooks/useMountEffect'
 import { TextField } from '../../../components/Input'
 import { layout } from '../../../mixins'
+import Entry from './Entry'
+import { DeleteError } from '../../../data/controller/category'
 
 const Category: React.FC = () => {
   const database = useDatabase()
+  const toast = useToast()
 
   const [categories, setCategories] = useState<ICategory[]>([])
   const [isLoading, setLoading] = useState(false)
@@ -50,9 +53,22 @@ const Category: React.FC = () => {
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const deleteCategory = (id: string) => {
-    database.categoryRepo.removeCategory(id, { setLoading }).then(() => {
+  const deleteCategory = (data: ICategory) => {
+    database.categoryRepo.removeCategory(data, { setLoading }).then(res => {
       getCategories()
+
+      if (res?.internalError || res?.internalError === 0) {
+        const errCode = res?.internalError
+
+        if (errCode === DeleteError.EXP_EXIST) {
+          toast.show({
+            description:
+              'This category is already in use, so this cannot be deleted',
+            bgColor: 'red.400',
+            color: 'error.50',
+          })
+        }
+      }
     })
   }
 
@@ -99,7 +115,12 @@ const Category: React.FC = () => {
         {categories?.map(cat => {
           return (
             <Box key={cat.id}>
-              <Text>{cat?.name}</Text>
+              <Entry
+                data={cat}
+                isLoading={isLoading}
+                onUpdate={updateCategory}
+                onDelete={deleteCategory}
+              />
             </Box>
           )
         })}

@@ -1,13 +1,20 @@
 import { Connection, Repository } from 'typeorm'
 import { RepoData } from '..'
 import { AuthObject } from '../../components/Authendication'
+import { logError } from '../../utils/commonFunctions'
 import {
   genPromise,
   insertTypeObject,
   Options,
 } from '../../utils/functionCreater'
 import { Category } from '../entities/category'
+import { Expense } from '../entities/expense'
 import { CategoryData } from '../interface/category'
+
+export enum DeleteError {
+  'EXP_EXIST',
+  'ERR_CAUGHT',
+}
 
 export class CategoryController {
   private repo: Repository<Category>
@@ -58,7 +65,25 @@ export class CategoryController {
     return genPromise(() => this.repo.update({ id }, data), options)
   }
 
-  removeCategory = (id: string, options?: Options): Promise<any> => {
-    return genPromise(() => this.repo.delete({ id }), options)
+  removeCategory = async (data: Category, options?: Options): Promise<any> => {
+    try {
+      const expWithCat = await this.conn
+        .getRepository(Expense)
+        .findOne({ where: { category: data }, relations: ['category'] })
+
+      if (!expWithCat?.id) {
+        return genPromise(() => this.repo.delete({ id: data.id }), options)
+      }
+
+      return {
+        internalError: DeleteError.EXP_EXIST,
+      }
+    } catch (e) {
+      logError(e)
+
+      return {
+        internalError: DeleteError.ERR_CAUGHT,
+      }
+    }
   }
 }
