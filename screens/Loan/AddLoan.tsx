@@ -90,7 +90,7 @@ const AddLoan: React.FC<NativeStackScreenProps<any>> = ({
 
   const updateLoan = (data: LoanData) => {
     database.loanRepo
-      .updateLoan(existingData.id, data, { setLoading })
+      .updateLoan(existingData?.id, data, { setLoading })
       .then(() => {
         reload()
         navigation.goBack()

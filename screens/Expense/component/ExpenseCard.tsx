@@ -95,7 +95,7 @@ const ExpenseCard: React.FC<ExpenseCardProps> = ({ data, date }) => {
                     </Text>
                   </Box>
                   <Text fontSize="xs" color="primary.200">
-                    {exp.account?.name}
+                    {exp?.account?.name || exp?.loan?.name}
                   </Text>
                 </Box>
               </Pressable>

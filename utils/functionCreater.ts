@@ -35,9 +35,16 @@ export const genPromise: GenPromise = async (repo, options) => {
   })
 }
 
-export const insertTypeObject = (value: any, conn: Connection, entity: any) => {
+export const insertTypeObject = (
+  value: any,
+  conn: Connection,
+  entity: any,
+  relations?: string[],
+) => {
   if (!!value && typeof value === 'string') {
-    return conn.getRepository(entity).findOne({ id: value })
+    return conn
+      .getRepository(entity)
+      .findOne({ where: { id: value }, relations })
   }
   return value
 }

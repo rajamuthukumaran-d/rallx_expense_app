@@ -33,7 +33,7 @@ const UpdateExpense: React.FC<NativeStackScreenProps<any>> = ({
 
   const [accountList, setAccountList] = useState<Account[]>([])
   const [loanList, setLoanList] = useState<Loan[]>([])
-  const [isLoan, setLoan] = useState(!!existingData.loan)
+  const [isLoan, setLoan] = useState(!!existingData?.loan)
 
   // Loaders
   const [isLoading, setLoading] = useState(false)
