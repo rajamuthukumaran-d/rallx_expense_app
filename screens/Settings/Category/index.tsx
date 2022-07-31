@@ -5,7 +5,6 @@ import { MaterialIcons } from '@expo/vector-icons'
 import { ScreenModelContainer } from '../../../components/Layouts'
 import { useDatabase } from '../../../data'
 import { Category as ICategory } from '../../../data/entities/category'
-import { CategoryData } from '../../../data/interface/category'
 import useMountEffect from '../../../hooks/useMountEffect'
 import { TextField } from '../../../components/Input'
 import { layout } from '../../../mixins'
@@ -29,19 +28,24 @@ const Category: React.FC = () => {
       .then(res => setCategories(res))
   }
 
-  const addCategory = (data?: CategoryData) => {
-    if (
-      data ||
-      (newCategory && !categories?.find(f => f.name === newCategory))
-    ) {
-      const req = data || {
-        name: newCategory,
-      }
+  const addCategory = () => {
+    if (newCategory) {
+      if (!categories?.find(f => f.name === newCategory)) {
+        const req = {
+          name: newCategory,
+        }
 
-      database.categoryRepo.addCategories(req, { setLoading }).then(() => {
-        getCategories()
-        setNewCategory('')
-      })
+        database.categoryRepo.addCategories(req, { setLoading }).then(() => {
+          getCategories()
+          setNewCategory('')
+        })
+      } else {
+        toast.show({
+          description: 'Category already exists',
+          bgColor: 'red.400',
+          color: 'error.50',
+        })
+      }
     }
   }
 

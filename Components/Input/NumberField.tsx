@@ -11,7 +11,9 @@ const NumberField: React.FC<NumberFieldProps> = ({
   ...rest
 }) => {
   const formattedValue = useMemo(() => {
-    const fmtValue = numberFmt(value)
+    const fmtValue = numberFmt(value, {
+      activeChange: true,
+    })
 
     if (isCurrency && value) {
       return `₹ ${fmtValue}`
@@ -21,7 +23,7 @@ const NumberField: React.FC<NumberFieldProps> = ({
   }, [isCurrency, value])
 
   const handleChange = (text: string) => {
-    const refineValue = text?.match(/\d/g)?.join('') // remove , and other formatting string
+    const refineValue = text?.match(/[+-]?((\d+\.?\d*)|(\.\d+))/g)?.join('') // remove , and other formatting string
     onChangeText(refineValue)
   }
 

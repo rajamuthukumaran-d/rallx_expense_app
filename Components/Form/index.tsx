@@ -9,6 +9,7 @@ import {
 import { NumberField, TextField } from '../Input'
 import Checkbox, { CheckboxProps } from '../Input/Checkbox'
 import DatePicker, { DatePickerProps } from '../Input/DatePicker'
+import { NumberFieldProps } from '../Input/NumberField'
 import RadioGroup, { RadioGroupProps } from '../Input/RadioGroup'
 import { SelectProps, Select } from '../Input/Select'
 import TextArea, { TextAreaProps } from '../Input/TextArea'
@@ -59,7 +60,7 @@ export const FormTextField: React.FC<FormTextFieldProps> = ({
 
 // ----------------- Number field ------------------------------------------
 
-export type FormNumberFieldProps = FormFieldCommonProps & TextFieldProps
+export type FormNumberFieldProps = FormFieldCommonProps & NumberFieldProps
 
 export const FormNumberField: React.FC<FormNumberFieldProps> = ({
   name,

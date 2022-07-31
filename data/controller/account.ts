@@ -48,6 +48,7 @@ export class AccountController {
     return genPromise(() => {
       const newAccount = this.repo.create({
         ...data,
+        name: data?.name?.trim(),
         user_id: this.userInfo.uid,
       })
       return this.repo.save(newAccount)
@@ -59,7 +60,17 @@ export class AccountController {
     data: AccountData,
     options?: Options,
   ): Promise<any> => {
-    return genPromise(() => this.repo.update({ id }, data), options)
+    return genPromise(
+      () =>
+        this.repo.update(
+          { id },
+          {
+            ...data,
+            name: data?.name?.trim(),
+          },
+        ),
+      options,
+    )
   }
 
   removeAccount = (id: string, options?: Options): Promise<any> => {

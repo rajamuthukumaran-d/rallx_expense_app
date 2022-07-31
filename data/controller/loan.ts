@@ -90,6 +90,7 @@ export class LoanController {
 
       const newLoan = this.repo.create({
         ...data,
+        name: data?.name?.trim(),
         user_id: this.userInfo.uid,
         account,
         category,
@@ -123,6 +124,7 @@ export class LoanController {
 
       const updatedLoan = {
         ...data,
+        name: data?.name?.trim(),
         account,
         category,
         is_reloadable: !!is_reloadable,

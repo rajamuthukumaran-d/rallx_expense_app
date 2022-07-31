@@ -50,6 +50,7 @@ export class CategoryController {
     return genPromise(() => {
       const newCategory = this.repo.create({
         ...data,
+        name: data?.name?.trim(),
         user_id: this.userInfo.uid,
         parent_category: parentCategories,
       })
@@ -62,7 +63,17 @@ export class CategoryController {
     data: Category,
     options?: Options,
   ): Promise<any> => {
-    return genPromise(() => this.repo.update({ id }, data), options)
+    return genPromise(
+      () =>
+        this.repo.update(
+          { id },
+          {
+            ...data,
+            name: data?.name?.trim(),
+          },
+        ),
+      options,
+    )
   }
 
   removeCategory = async (data: Category, options?: Options): Promise<any> => {

@@ -16,8 +16,9 @@ import { nullify } from '../../utils/commonFunctions'
 import { loanType, LoanTypes } from '../../data/constants/loan'
 import { LoanData } from '../../data/interface/loan'
 import { Loan } from '../../data/entities/loan'
-import { ConfirmationButton } from '../../components/Input/Button'
+import { ConfirmationButton, CustomButton } from '../../components/Input/Button'
 import useBalanceAction from '../../GlobalValue/Actions/useBalanceAction'
+import { Text } from '../../components/Input'
 
 const AddLoan: React.FC<NativeStackScreenProps<any>> = ({
   navigation,
@@ -61,6 +62,7 @@ const AddLoan: React.FC<NativeStackScreenProps<any>> = ({
     control,
     handleSubmit,
     formState: { errors },
+    setValue,
   } = useForm({
     defaultValues: initData,
   })
@@ -167,6 +169,14 @@ const AddLoan: React.FC<NativeStackScreenProps<any>> = ({
         options={accountList}
         {...formProps}
       />
+      <CustomButton
+        mt="-2"
+        mb="2"
+        alignItems="flex-end"
+        onPress={() => setValue('account', '')}
+      >
+        <Text color="primary.200">Clear</Text>
+      </CustomButton>
 
       <FormNumberField
         name="balance"

@@ -5,6 +5,7 @@ import { RepoData } from '..'
 import { AuthObject } from '../../components/Authendication'
 import {
   calcTransaction,
+  convertToInt,
   genUUID,
   logError,
   updateExistingTransaction,
@@ -180,7 +181,7 @@ export class ExpenseController {
 
   addExpense = async (data: Transaction, options?: Options) => {
     return genPromise(async () => {
-      const { accounts, category, ...rest } = data || {}
+      const { accounts, category, name, description, ...rest } = data || {}
 
       const categoryObj: Category = await insertTypeObject(
         category,
@@ -212,12 +213,13 @@ export class ExpenseController {
           user_id: this.userInfo.uid,
           category: categoryObj,
           type: acc.process,
-          transaction:
-            typeof acc.amount === 'number' ? acc.amount : parseInt(acc.amount),
+          transaction: convertToInt(acc.amount),
           transfer_account,
           transfer_loan,
           doesnt_count,
           transaction_id,
+          name: `${name}`.trim(),
+          description: description ? description?.trim() : description,
           ...rest,
         }
 
@@ -511,10 +513,8 @@ export class ExpenseController {
         transfer_account,
         loan,
         transfer_loan,
-        transaction:
-          typeof data.transaction === 'number'
-            ? data.transaction
-            : parseInt(data.transaction),
+        name: `${data?.name}`?.trim(),
+        transaction: convertToInt(data.transaction),
       }
 
       const updateNewChanges = () => this.repo.update({ id: data.id }, updates)

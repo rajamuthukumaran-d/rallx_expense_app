@@ -10,6 +10,7 @@ import { Expense } from '../../data/entities/expense'
 import { UpdateTransaction } from '../../data/interface/expense'
 import {
   FormDatePicker,
+  FormNumberField,
   FormRadioGroup,
   FormSelectField,
   FormTextArea,
@@ -166,11 +167,12 @@ const UpdateExpense: React.FC<NativeStackScreenProps<any>> = ({
           />
         )}
 
-        <FormTextField
+        <FormNumberField
           name="transaction"
           label="Amount"
           keyboardType="numeric"
           isRequired
+          isCurrency
           {...formProps}
         />
 

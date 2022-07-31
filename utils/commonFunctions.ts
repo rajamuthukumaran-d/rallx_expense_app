@@ -19,7 +19,7 @@ export const currency: CurrencyProps = (cur, config) => {
   const curType = type !== 'INR' ? 'en-US' : 'en-IN'
 
   if (cur || cur === 0) {
-    const curConv = typeof cur === 'string' ? parseInt(cur) : cur
+    const curConv = convertToInt(cur)
     return Intl.NumberFormat(curType, {
       style: 'currency',
       currency: type,
@@ -43,16 +43,25 @@ export type NumberFmtProps = (
   config?: {
     type?: 'IN' | 'US' | string
     zeroOnNull?: boolean
+    activeChange?: boolean // enable if it is a active change like textfield
   },
 ) => string | null
 
-export const numberFmt: CurrencyProps = (num, config) => {
-  const { type = 'IN', zeroOnNull } = config || {}
+export const numberFmt: NumberFmtProps = (num, config) => {
+  const { type = 'IN', zeroOnNull, activeChange } = config || {}
   const fmtType = type !== 'IN' ? 'en-US' : 'en-IN'
 
   const intNum = convertToInt(num)
 
-  if (intNum) return intNum.toLocaleString(fmtType)
+  if (intNum) {
+    const converted = intNum.toLocaleString(fmtType)
+
+    if (activeChange && `${num}`.charAt(`${num}`?.length - 1) === '.') {
+      return `${converted}.`
+    }
+
+    return converted
+  }
 
   return zeroOnNull ? '0' : ''
 }
@@ -111,9 +120,8 @@ export const calcTransaction = (
   transaction: NumChar,
   type: ExpenseProcess,
 ) => {
-  const calcBal = typeof balance === 'string' ? parseInt(balance) : balance
-  const calcTrx =
-    typeof transaction === 'string' ? parseInt(transaction) : transaction
+  const calcBal = convertToInt(balance)
+  const calcTrx = convertToInt(transaction)
 
   if (type === ExpenseType.income) {
     return calcBal + calcTrx
@@ -130,9 +138,9 @@ export const updateExistingTransaction = (
   oldTransaction: NumChar,
   type: ExpenseProcess,
 ) => {
-  const calcBal = typeof balance === 'string' ? parseInt(balance) : balance
-  const newTran = typeof newTransaction === 'string' ? parseInt(newTransaction) : newTransaction
-  const oldTran = typeof oldTransaction === 'string' ? parseInt(oldTransaction) : oldTransaction
+  const calcBal = convertToInt(balance)
+  const newTran = convertToInt(newTransaction)
+  const oldTran = convertToInt(oldTransaction)
 
   const transaction = newTran - oldTran
 
