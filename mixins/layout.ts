@@ -34,6 +34,11 @@ export default StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  tdPartition: {
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+  },
   floatRight: {
     flexDirection: 'row',
     justifyContent: 'flex-end',

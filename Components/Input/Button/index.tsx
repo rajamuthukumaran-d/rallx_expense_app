@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Box, Button, Popover } from 'native-base'
+import { Box, Button as NBbutton, Popover } from 'native-base'
 import { Pressable } from 'react-native'
 import { MaterialIcons } from '@expo/vector-icons'
 import {
@@ -10,6 +10,8 @@ import {
 } from './types'
 import { colors } from '../../../config/theme'
 import { Text } from '..'
+
+export const Button = NBbutton
 
 export const RoundButton: React.FC<AddButtonProps> = ({
   children,
@@ -64,14 +66,14 @@ const ConfirmationTrigger: React.FC<ConfirmationTriggerProps> = React.memo(
     if (render) return render(onPress, trigger)
 
     return (
-      <Button
+      <NBbutton
         {...trigger}
         onPress={onPress}
         isDisabled={disabled || isDisabled}
         {...rest}
       >
         {label || children}
-      </Button>
+      </NBbutton>
     )
   },
 )
@@ -119,14 +121,14 @@ export const ConfirmationButton: React.FC<ConfirmationButtonProps> = ({
           <Text textAlign="center">{msg || defaultMsg}</Text>
         </Popover.Body>
         <Popover.Footer justifyContent="center">
-          <Button.Group justifyContent="space-between">
+          <NBbutton.Group justifyContent="space-between">
             <CustomButton mx={5} onPress={handleSelection}>
               <MaterialIcons name="close" size={30} color="#dc2626" />
             </CustomButton>
             <CustomButton mx={5} onPress={e => handleSelection(e, true)}>
               <MaterialIcons name="done" size={30} color="#16a34a" />
             </CustomButton>
-          </Button.Group>
+          </NBbutton.Group>
         </Popover.Footer>
       </Popover.Content>
     </Popover>

@@ -33,7 +33,7 @@ const Authendication: React.FC = ({ children }): React.ReactElement => {
     const unSubscribe = onAuthStateChanged(auth, user => {
       if (user) {
         setAuthInfo({
-          uid: user.uid,
+          uid: user.email,
           name: user.displayName,
           email: user.email,
           isAuthendicated: true,
