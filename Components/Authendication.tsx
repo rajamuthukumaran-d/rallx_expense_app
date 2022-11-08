@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState, useContext } from 'react'
-import { getAuth, onAuthStateChanged } from 'firebase/auth'
 
 export type AuthObject = {
   uid: string | null
@@ -23,36 +22,14 @@ const Authendication: React.FC = ({ children }): React.ReactElement => {
   })
   const authMemo = useMemo(() => authInfo, [authInfo])
 
-  const checkIfLoggedIn = () => {
-    const auth = getAuth()
-    setAuthInfo(prev => ({
-      ...prev,
-      isCheckingAuth: true,
-    }))
-
-    const unSubscribe = onAuthStateChanged(auth, user => {
-      if (user) {
-        setAuthInfo({
-          uid: user.email,
-          name: user.displayName,
-          email: user.email,
-          isAuthendicated: true,
-          isCheckingAuth: false,
-        })
-      } else {
-        setAuthInfo({
-          uid: null,
-          isAuthendicated: false,
-          isCheckingAuth: false,
-        })
-      }
-    })
-
-    return () => unSubscribe()
-  }
-
   useEffect(() => {
-    checkIfLoggedIn()
+    setAuthInfo({
+      uid: 'rajamuthukumaran333@gmail.com',
+      name: 'Rajamuthukumaran D',
+      email: 'rajamuthukumaran333@gmail.com',
+      isAuthendicated: true,
+      isCheckingAuth: false,
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

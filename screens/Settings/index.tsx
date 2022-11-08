@@ -1,6 +1,5 @@
 import React from 'react'
-import { signOut, getAuth } from 'firebase/auth'
-import { Box, Button, Pressable, Text } from 'native-base'
+import { Box, Pressable, Text } from 'native-base'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { Entypo, MaterialIcons } from '@expo/vector-icons'
 import Heading from '../../components/Heading'
@@ -12,10 +11,10 @@ import { colors } from '../../config/theme'
 const Settings: React.FC<NativeStackScreenProps<any>> = ({
   navigation,
 }): React.ReactElement => {
-  const handleSignOut = () => {
-    const auth = getAuth()
-    signOut(auth)
-  }
+  // const handleSignOut = () => {
+  //   const auth = getAuth()
+  //   signOut(auth)
+  // }
 
   const openSetting = (path: string) => {
     navigation.push(path)
@@ -58,9 +57,9 @@ const Settings: React.FC<NativeStackScreenProps<any>> = ({
       </Box>
 
       <Box mb={10}>
-        <Button h={45} onPress={handleSignOut}>
+        {/* <Button h={45} onPress={handleSignOut}>
           Sign out
-        </Button>
+        </Button> */}
       </Box>
     </ScreenContainer>
   )
