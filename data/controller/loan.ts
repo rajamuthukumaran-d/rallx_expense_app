@@ -74,7 +74,7 @@ export class LoanController {
   }
 
   getLoan = (id: string, options?: Options): Promise<Loan> => {
-    return genPromise(() => this.repo.findOne({ id }), options)
+    return genPromise(() => this.repo.findOne({ where: { id } }), options)
   }
 
   addLoan = (data: LoanData, options?: Options): Promise<any> => {

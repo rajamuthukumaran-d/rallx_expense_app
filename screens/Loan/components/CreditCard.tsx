@@ -11,7 +11,7 @@ export type CreditCardProps = {
 
 const CreditCard: React.FC<CreditCardProps> = ({ data, onPress }) => {
   const payment = useMemo(() => {
-    return data?.total_amount - data?.balance || 0
+    return (data?.total_amount || 0) - (data?.balance || 0)
   }, [data?.total_amount, data?.balance])
 
   return (

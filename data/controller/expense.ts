@@ -1,6 +1,6 @@
-import { isEmpty } from 'lodash'
+import { isEmpty, omit } from 'lodash'
 import moment from 'moment'
-import { Connection, Repository, Between } from 'typeorm'
+import { Repository, Between, DataSource } from 'typeorm'
 import { RepoData } from '..'
 import { AuthObject } from '../../components/Authendication'
 import {
@@ -32,7 +32,7 @@ import {
 export class ExpenseController {
   private repo: Repository<Expense>
 
-  private conn: Connection
+  private conn: DataSource
 
   private userInfo: AuthObject
 
@@ -315,7 +315,7 @@ export class ExpenseController {
       )
 
       // Retrieve Loans
-      const loan: Loan = insertTypeObject(data.loan, this.conn, Loan)
+      const loan: Loan = await insertTypeObject(data?.loan, this.conn, Loan)
       const transfer_loan: Loan = await insertTypeObject(
         data?.transfer_loan,
         this.conn,
@@ -471,6 +471,7 @@ export class ExpenseController {
       if (loan?.id || existingData?.loan?.id) {
         const isNewLoan = loan?.id !== existingData?.loan?.id || isDiffAction
 
+        // revert transaction in old loan if the loan account is different
         if (isNewLoan) {
           const updateOldLoan = () =>
             this.conn.getRepository(Loan).update(
@@ -487,7 +488,7 @@ export class ExpenseController {
           process.push(updateOldLoan)
         }
 
-        if (isTransactionChanged || isDiffAction) {
+        if (isTransactionChanged || isNewLoan) {
           const balance = isNewLoan
             ? calcTransaction(loan.balance, data.transaction, action)
             : updateExistingTransaction(
@@ -506,16 +507,17 @@ export class ExpenseController {
 
       // ========================= Update Expense =========================================
 
-      const updates = {
-        ...data,
+      const updates: Partial<Expense> = {
+        ...omit(data, ['account', 'transfer_account', 'loan', 'transfer_loan']),
         category,
-        account,
-        transfer_account,
-        loan,
-        transfer_loan,
         name: `${data?.name}`?.trim(),
         transaction: convertToInt(data.transaction),
       }
+
+      if (account) updates.account = account
+      if (transfer_account) updates.transfer_account = transfer_account
+      if (loan) updates.loan = loan
+      if (transfer_loan) updates.transfer_loan = transfer_loan
 
       const updateNewChanges = () => this.repo.update({ id: data.id }, updates)
 
