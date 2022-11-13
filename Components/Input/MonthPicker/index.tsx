@@ -11,6 +11,12 @@ export type MonthPickerProps = {
   onChange: StateCallback<MomentDate>
 }
 
+type MonthTriggerProps = {
+  triggerProps: any
+  handleOpen: () => void
+  value: MomentDate
+} & Omit<MonthPickerProps, 'value' | 'onChange'>
+
 const MonthPicker: React.FC<MonthPickerProps> = ({
   value,
   onChange,
@@ -38,17 +44,9 @@ const MonthPicker: React.FC<MonthPickerProps> = ({
     <Popover
       isOpen={isOpen}
       onClose={handleClose}
-      trigger={triggerProps => {
-        return (
-          <Box>
-            <Pressable {...triggerProps} onPress={handleOpen}>
-              <Text fontSize="2xl" {...rest}>
-                {moment(value).format('MMMM YY')}
-              </Text>
-            </Pressable>
-          </Box>
-        )
-      }}
+      trigger={triggerProps =>
+        MonthTrigger({ triggerProps, handleOpen, value, ...rest })
+      }
     >
       <Popover.Content accessibilityLabel="month_picker" borderRadius="xl">
         <Popover.Body>
@@ -70,5 +68,20 @@ const MonthPicker: React.FC<MonthPickerProps> = ({
     </Popover>
   )
 }
+
+const MonthTrigger = ({
+  triggerProps,
+  handleOpen,
+  value,
+  ...rest
+}: MonthTriggerProps) => (
+  <Box>
+    <Pressable {...triggerProps} onPress={handleOpen}>
+      <Text fontSize="2xl" {...rest}>
+        {moment(value).format('MMMM YY')}
+      </Text>
+    </Pressable>
+  </Box>
+)
 
 export default MonthPicker

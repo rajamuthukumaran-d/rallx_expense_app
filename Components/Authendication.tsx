@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState, useContext } from 'react'
+import { ReactChild } from '../utils/commonTypes'
 
 export type AuthObject = {
   uid: string | null
@@ -14,7 +15,9 @@ const Auth = React.createContext<AuthObject>({
   isCheckingAuth: false,
 })
 
-const Authendication: React.FC = ({ children }): React.ReactElement => {
+const Authendication: React.FC<ReactChild> = ({
+  children,
+}): React.ReactElement => {
   const [authInfo, setAuthInfo] = useState<AuthObject>({
     uid: null,
     isAuthendicated: false,

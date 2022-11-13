@@ -56,7 +56,7 @@ export const numberFmt: NumberFmtProps = (num, config) => {
   if (intNum) {
     const converted = intNum.toLocaleString(fmtType)
 
-    if (activeChange && `${num}`.charAt(`${num}`?.length - 1) === '.') {
+    if (activeChange && `${num}`.charAt((`${num}`?.length || 1) - 1) === '.') {
       return `${converted}.`
     }
 
@@ -167,5 +167,7 @@ export const genUUID = () => {
 // -----------------------------------------------------------------------
 
 export const convertToInt = (value: NumChar) => {
-  return typeof value === 'string' ? parseFloat(value) : value
+  if (typeof value === 'string') return parseFloat(value)
+  if (typeof value === 'number') return value
+  return 0
 }

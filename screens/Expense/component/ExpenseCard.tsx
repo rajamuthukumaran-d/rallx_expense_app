@@ -26,7 +26,7 @@ const ExpenseCard: React.FC<ExpenseCardProps> = ({ data, date }) => {
       (acc, cur) => {
         return {
           ...acc,
-          [cur.type]: acc?.[cur.type] + cur.transaction,
+          [cur.type]: (acc?.[cur.type] || 0) + cur.transaction,
         }
       },
       { income: 0, expense: 0 },

@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unstable-nested-components */
 import React, { useState } from 'react'
 import { Box, Button as NBbutton, Popover } from 'native-base'
 import { Pressable } from 'react-native'

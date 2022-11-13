@@ -1,4 +1,4 @@
-import { SetStateAction, Dispatch } from 'react'
+import { SetStateAction, Dispatch, ReactNode } from 'react'
 import { GestureResponderEvent } from 'react-native'
 
 export type DateRange = {
@@ -28,3 +28,5 @@ export type MomentDate = Date | moment.Moment | string
 export type StateCallback<t> = (value: t) => void | Dispatch<SetStateAction<t>>
 
 export type NumChar = number | string
+
+export type ReactChild = { children?: ReactNode }

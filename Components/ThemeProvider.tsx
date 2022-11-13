@@ -2,8 +2,9 @@ import React from 'react'
 import { extendTheme, NativeBaseProvider } from 'native-base'
 
 import { palatte } from '../config/theme'
+import { ReactChild } from '../utils/commonTypes'
 
-const ThemeProvider: React.FC = ({ children }) => {
+const ThemeProvider: React.FC<ReactChild> = ({ children }) => {
   const themeConfig = extendTheme({
     colors: palatte,
     fontConfig: {

@@ -1,4 +1,5 @@
 import React, { useContext, useMemo, useReducer } from 'react'
+import { ReactChild } from '../utils/commonTypes'
 import { rootReducer } from './combinedReducer'
 import { reducers } from './Reducers'
 import { GlobalValueProps } from './type'
@@ -16,7 +17,7 @@ const GlobalProviderContext = React.createContext({
   dispatch: undefined,
 })
 
-const GlobalValue: React.FC = ({ children }) => {
+const GlobalValue: React.FC<ReactChild> = ({ children }) => {
   const [state, dispatch] = useReducer(rootReducer, initState)
   const store = useMemo(() => ({ state, dispatch }), [state])
 

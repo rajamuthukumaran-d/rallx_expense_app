@@ -14,7 +14,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { AntDesign, Entypo } from '@expo/vector-icons'
 import { TokenResponse } from 'expo-auth-session'
 import { Text } from '../../components/Input'
-import env from '../../config/env'
+// import env from '../../config/env'
 import { logError } from '../../utils/commonFunctions'
 import { useAuth } from '../../components/Authendication'
 import EmailLogin from './EmailLogin'
@@ -32,7 +32,7 @@ const Login: React.FC<NativeStackScreenProps<any>> = ({
 
   // --------------------------- Google SSO -----------------------------------
   const [request, response, promptAsync] = useAuthRequest({
-    clientId: env.google.clientID,
+    clientId: 'env.google.clientID', //! need to change after
     scopes: [
       'openid',
       'https://www.googleapis.com/auth/userinfo.profile',

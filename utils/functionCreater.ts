@@ -18,7 +18,7 @@ export const genPromise: GenPromise = async (repo, options) => {
 
   return new Promise((resolve, reject) => {
     if (setLoading) setLoading(true)
-    return repo()
+    repo()
       .then(res => {
         if (onSuccess) onSuccess(res)
         resolve(res)

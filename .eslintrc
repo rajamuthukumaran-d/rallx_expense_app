@@ -43,6 +43,8 @@
     "import/order": "warn",
     "no-nested-ternary": "warn",
     "global-require": "off",
-    "react/no-array-index-key": "warn"
+    "react/no-array-index-key": "warn",
+    "react/function-component-definition": "off",
+    "react/require-default-props": "off"
   }
 }
