@@ -1,4 +1,4 @@
-import { Connection, Repository } from 'typeorm'
+import { DataSource, Repository } from 'typeorm'
 import { RepoData } from '..'
 import { AuthObject } from '../../components/Authendication'
 import { genPromise, Options } from '../../utils/functionCreater'
@@ -8,7 +8,7 @@ import { AccountData } from '../interface/account'
 export class AccountController {
   private repo: Repository<Account>
 
-  private conn: Connection
+  private conn: DataSource
 
   private userInfo: AuthObject
 
@@ -20,13 +20,13 @@ export class AccountController {
 
   getAllAccounts = (options?: Options): Promise<Account[]> => {
     return genPromise(
-      () => this.repo.find({ user_id: this.userInfo.uid }),
+      () => this.repo.find({ where: { user_id: this.userInfo.uid } }),
       options,
     )
   }
 
   getAccount = (id: string, options?: Options): Promise<Account> => {
-    return genPromise(() => this.repo.findOne({ id }), options)
+    return genPromise(() => this.repo.findOne({ where: { id } }), options)
   }
 
   getTotalAmount = async (showAllBal?: boolean): Promise<number> => {

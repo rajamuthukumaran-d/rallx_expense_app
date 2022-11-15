@@ -1,5 +1,5 @@
 import React from 'react'
-import { IRadioGroupProps, Radio, IRadioProps } from 'native-base'
+import { IRadioGroupProps, Radio, IRadioProps, Stack } from 'native-base'
 import InputWrapper, { CommonInputProps } from './InputWrapper'
 
 export type RadioOption = IRadioProps & {
@@ -37,17 +37,31 @@ const RadioGroup: React.FC<RadioGroupProps> = ({
   return (
     <InputWrapper {...commonProps}>
       <Radio.Group {...rest}>
-        {options?.map(option => (
-          <Radio
-            key={option.value}
-            isDisabled={option.isDisabled || disabled || isDisabled}
-            value={option.value}
-            m={1}
-            {...option}
-          >
-            {option.label}
-          </Radio>
-        ))}
+        <Stack
+          ml="-1"
+          direction={{
+            base: 'row',
+          }}
+          alignItems={{
+            base: 'flex-start',
+            md: 'center',
+          }}
+          space={3}
+          w="60%"
+          maxW="300px"
+        >
+          {options?.map(option => (
+            <Radio
+              key={option.value}
+              isDisabled={option.isDisabled || disabled || isDisabled}
+              value={option.value}
+              m={1}
+              {...option}
+            >
+              {option.label}
+            </Radio>
+          ))}
+        </Stack>
       </Radio.Group>
     </InputWrapper>
   )

@@ -1,6 +1,7 @@
 import 'reflect-metadata'
 import 'intl'
 import 'intl/locale-data/jsonp/en'
+import 'react-native-get-random-values'
 import React from 'react'
 import { NavigationContainer } from '@react-navigation/native'
 import { StatusBar } from 'expo-status-bar'
