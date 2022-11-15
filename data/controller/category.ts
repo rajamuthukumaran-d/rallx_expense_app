@@ -1,4 +1,4 @@
-import { Connection, Repository } from 'typeorm'
+import { DataSource, Repository } from 'typeorm'
 import { RepoData } from '..'
 import { AuthObject } from '../../components/Authendication'
 import { logError } from '../../utils/commonFunctions'
@@ -19,7 +19,7 @@ export enum DeleteError {
 export class CategoryController {
   private repo: Repository<Category>
 
-  private conn: Connection
+  private conn: DataSource
 
   private userInfo: AuthObject
 
@@ -31,13 +31,13 @@ export class CategoryController {
 
   getAllCategories = (options?: Options): Promise<Category[]> => {
     return genPromise(
-      () => this.repo.find({ user_id: this.userInfo.uid }),
+      () => this.repo.find({ where: { user_id: this.userInfo.uid } }),
       options,
     )
   }
 
   getCategory = (id: string, options?: Options): Promise<Category> => {
-    return genPromise(() => this.repo.findOne({ id }), options)
+    return genPromise(() => this.repo.findOne({ where: { id } }), options)
   }
 
   addCategories = (data: CategoryData, options?: Options): Promise<any> => {

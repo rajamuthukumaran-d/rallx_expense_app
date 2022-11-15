@@ -1,5 +1,5 @@
 import { omit } from 'lodash'
-import { Connection, Repository } from 'typeorm'
+import { DataSource, Repository } from 'typeorm'
 import { RepoData } from '..'
 import { AuthObject } from '../../components/Authendication'
 import { convertToInt } from '../../utils/commonFunctions'
@@ -17,7 +17,7 @@ import { LoanData, LoanFilter } from '../interface/loan'
 export class LoanController {
   private repo: Repository<Loan>
 
-  private conn: Connection
+  private conn: DataSource
 
   private userInfo: AuthObject
 
