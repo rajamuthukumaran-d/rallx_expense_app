@@ -54,32 +54,14 @@ const Expense: React.FC = (): React.ReactElement => {
           return moment(value.date).format('DD MMM YYYY')
         })
 
-        // const transactionGrouped = Object.keys(formatted).reduce((acc, key) => {
-        //   const newValue = groupBy(get(formatted, key), 'transaction_id')
-        //   // update(formatted, key, value => {
-        //   //   const amount = value?.reduce((acc, trx) => {
-        //   //     return trx.type === ExpenseType.income
-        //   //       ? acc + trx.transaction
-        //   //       : acc - trx.transaction
-        //   //   }, 0)
+        const sorted = {}
+        Object.keys(formatted || {})
+          .sort()
+          .forEach(key => {
+            sorted[key] = formatted[key]
+          })
 
-        //   //   return {
-        //   //     name: value?.[0]?.name,
-        //   //     date: value?.[0]?.date,
-        //   //     category: value?.[0]?.category,
-        //   //     description: value?.[0]?.description,
-        //   //     amount,
-        //   //     transactions: value,
-        //   //   }
-        //   // })
-
-        //   return {
-        //     ...acc,
-        //     [key]: newValue,
-        //   }
-        // }, {})
-
-        setTransactions(formatted)
+        setTransactions(sorted)
       })
   }
 
