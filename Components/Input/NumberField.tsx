@@ -24,7 +24,7 @@ const NumberField: React.FC<NumberFieldProps> = ({
 
   const handleChange = (text: string) => {
     const refineValue = text?.match(/[+-]?((\d+\.?\d*)|(\.\d+))/g)?.join('') // remove , and other formatting string
-    onChangeText(refineValue)
+    onChangeText(refineValue || '')
   }
 
   return (

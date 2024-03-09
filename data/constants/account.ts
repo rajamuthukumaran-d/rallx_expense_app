@@ -23,6 +23,18 @@ export const accountType = [
     id: 'cash',
     name: 'Cash',
   },
+  // {
+  //   id: 'fd',
+  //   name: 'Fixed deposit',
+  // },
+  // {
+  //   id: 'mutualFund',
+  //   name: 'Mutual Fund',
+  // },
+  // {
+  //   id: 'investment',
+  //   name: 'Investment',
+  // },
   {
     id: 'other',
     name: 'Other',

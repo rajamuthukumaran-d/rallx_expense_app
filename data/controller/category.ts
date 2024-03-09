@@ -12,8 +12,8 @@ import { Expense } from '../entities/expense'
 import { CategoryData } from '../interface/category'
 
 export enum DeleteError {
-  'EXP_EXIST',
-  'ERR_CAUGHT',
+  'EXP_EXIST' = 'EXP_EXIST',
+  'ERR_CAUGHT' = 'ERR_CAUGHT',
 }
 
 export class CategoryController {
