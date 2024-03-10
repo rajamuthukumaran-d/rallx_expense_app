@@ -285,7 +285,7 @@ export class ExpenseController {
   }
 
   // &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&& Update Expense &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
-
+  // !! transfer account and loan is not up to date and going to be deprecated
   updateExpense = async (data: UpdateTransaction, options?: Options) => {
     return genPromise(async () => {
       // -------------------- Retrieve other DB data ---------------------------------
@@ -385,25 +385,28 @@ export class ExpenseController {
       // ========================= Account =========================================
 
       if (account?.id || existingData?.account?.id) {
+        const isAccountRemoved = !account?.id
+        const hadAccount = existingData?.account?.id
         const isNewAccount =
-          account?.id !== existingData?.account?.id || isDiffAction
+          (!isAccountRemoved && account?.id !== existingData?.account?.id) ||
+          isDiffAction
 
-        if (isNewAccount) {
+        if (hadAccount && (isNewAccount || isAccountRemoved)) {
           const updateOldAccount = () =>
             this.conn.getRepository(Account).update(
               { id: existingData?.account?.id },
               {
                 balance: calcTransaction(
                   existingData?.account?.balance,
-                  data.transaction,
-                  reverseAction,
+                  existingData.transaction,
+                  isDiffAction ? action : reverseAction,
                 ),
               },
             )
           process.push(updateOldAccount)
         }
 
-        if (isTransactionChanged || isNewAccount) {
+        if ((isTransactionChanged || isNewAccount) && !isAccountRemoved) {
           const balance = isNewAccount
             ? calcTransaction(account?.balance, data?.transaction, action)
             : updateExistingTransaction(
@@ -469,18 +472,22 @@ export class ExpenseController {
       // ========================= Loan =========================================
 
       if (loan?.id || existingData?.loan?.id) {
-        const isNewLoan = loan?.id !== existingData?.loan?.id || isDiffAction
+        const isLoanDeleted = !loan?.id
+        const hadLoan = !!existingData?.loan?.id
+        const isNewLoan =
+          (!isLoanDeleted && loan?.id !== existingData?.loan?.id) ||
+          isDiffAction
 
         // revert transaction in old loan if the loan account is different
-        if (isNewLoan) {
+        if (hadLoan && (isNewLoan || isLoanDeleted)) {
           const updateOldLoan = () =>
             this.conn.getRepository(Loan).update(
               { id: existingData?.loan.id },
               {
                 balance: calcTransaction(
                   existingData?.loan.balance,
-                  data.transaction,
-                  reverseAction,
+                  existingData.transaction,
+                  isDiffAction ? action : reverseAction,
                 ),
               },
             )
@@ -514,10 +521,19 @@ export class ExpenseController {
         transaction: convertToInt(data.transaction),
       }
 
-      if (account) updates.account = account
-      if (transfer_account) updates.transfer_account = transfer_account
-      if (loan) updates.loan = loan
-      if (transfer_loan) updates.transfer_loan = transfer_loan
+      if (account && data?.account) updates.account = account
+      else updates.account = null
+
+      if (transfer_account && data?.transfer_account)
+        updates.transfer_account = transfer_account
+      else updates.transfer_account = null
+
+      if (loan && data?.loan) updates.loan = loan
+      else updates.loan = null
+
+      if (transfer_loan && data?.transfer_loan)
+        updates.transfer_loan = transfer_loan
+      else updates.transfer_loan = null
 
       const updateNewChanges = () => this.repo.update({ id: data.id }, updates)
 
